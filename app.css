@@ -394,6 +394,12 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .tk{position:absolute;width:1px;margin-left:-.5px;background:rgba(233,237,242,.18)}
 .tk-earn{background:rgba(93,211,162,.5)}.tk-spent{background:rgba(238,122,104,.45)}.tk-fut{background:rgba(224,176,79,.4)}.tk-pace{background:rgba(233,237,242,.35)}
 .ann-top .tk{bottom:0}.ann-bot .tk{top:0}
+.ann .lead{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ann-top .lead{transform-origin:50% 50%}
+.lead path{fill:none;stroke:rgba(233,237,242,.22);stroke-width:1}
+.lead .tk-earn{stroke:rgba(93,211,162,.55)}.lead .tk-spent{stroke:rgba(238,122,104,.5)}.lead .tk-fut{stroke:rgba(224,176,79,.45)}.lead .tk-over{stroke:rgba(255,107,90,.5)}.lead .tk-pace{stroke:rgba(233,237,242,.4)}
+.an.to-r{align-items:flex-end;text-align:right}.an.to-c{align-items:center;text-align:center}
+.an{transition:left .35s cubic-bezier(.2,.8,.2,1)}
 .mb-track{height:20px}
 .mb-earn::before{display:none}
 .mb-earn{top:-8px;bottom:-8px}

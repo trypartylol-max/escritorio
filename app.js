@@ -141,34 +141,47 @@ function render(d) {
   if (!$('drawer').hidden && $('drawer').dataset.kind) openDrawer($('drawer').dataset.kind);
 }
 
-/* ---------- etiquetas de la barra: colocadas junto a su parte, sin pisarse ---------- */
+/* ---------- etiquetas de la barra: una fila, separadas en horizontal y unidas a su punto con una guía curva ---------- */
 let ANN = null;
 function layoutAnn() {
   if (!ANN) return;
+  const NS = 'http://www.w3.org/2000/svg', GAP = 22, LEAD = 14;
   [['annTop', ANN.top, true], ['annBot', ANN.bot, false]].forEach(([id, items, up]) => {
     const box = $(id), W = box.clientWidth || 1;
-    box.innerHTML = items.map(a => '<button type="button" class="an an-' + a.k + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + money(a.v) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button><i class="tk tk-' + a.k + '"></i>').join('');
-    const els = [...box.querySelectorAll('.an')], tks = [...box.querySelectorAll('.tk')];
-    const ROW = 46, rows = [[], []];
-    const order = items.map((a, i) => i).sort((p, q) => items[p].x - items[q].x);
-    let maxRow = 0;
-    order.forEach(i => {
-      const a = items[i], el = els[i], w = el.offsetWidth, x = a.x / 100 * W;
-      let l = a.align === 'r' ? x - w : x - w / 2;
-      l = Math.max(0, Math.min(W - w, l));
-      let r = 0;
-      const clash = row => row.some(s => l < s.r + 10 && l + w > s.l - 10);
-      if (clash(rows[0])) { r = 1; if (clash(rows[1])) { const last = Math.max(...rows[1].map(s => s.r), 0); l = Math.min(W - w, last + 10); } }
-      rows[r].push({ l, r: l + w });
-      maxRow = Math.max(maxRow, r);
-      el.style.left = l + 'px';
-      el.style[up ? 'bottom' : 'top'] = (r * ROW + 12) + 'px';
-      const tk = tks[i];
-      tk.style.left = x + 'px';
-      tk.style.height = (r * ROW + 12) + 'px';
-      tk.style[up ? 'bottom' : 'top'] = '0px';
+    box.innerHTML = '<svg class="lead" aria-hidden="true"></svg>' + items.map(a => '<button type="button" class="an an-' + a.k + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + money(a.v) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button>').join('');
+    const els = [...box.querySelectorAll('.an')], svg = box.querySelector('svg');
+    const L = items.map((a, i) => { const w = els[i].offsetWidth, x = a.x / 100 * W; return { i, x, w, h: els[i].offsetHeight, l: a.align === 'r' ? x - w : x - w / 2 }; }).sort((p, q) => p.x - q.x);
+    // ¿caben en una fila? si no, se reparten en dos filas alternas (pasa muy rara vez)
+    const fits = L.reduce((s, o) => s + o.w, 0) + GAP * (L.length - 1) <= W;
+    const rowsOf = fits ? [L] : [L.filter((o, k) => k % 2 === 0), L.filter((o, k) => k % 2 === 1)];
+    let H = 0;
+    rowsOf.forEach((row, r) => {
+      // separa sin cambiar el orden: empuja a la derecha, luego encaja en el borde y empuja a la izquierda
+      row.forEach(o => { o.l = Math.max(0, Math.min(W - o.w, o.l)); });
+      for (let k = 1; k < row.length; k++) row[k].l = Math.max(row[k].l, row[k - 1].l + row[k - 1].w + GAP);
+      if (row.length) row[row.length - 1].l = Math.min(row[row.length - 1].l, W - row[row.length - 1].w);
+      for (let k = row.length - 2; k >= 0; k--) row[k].l = Math.min(row[k].l, row[k + 1].l - row[k].w - GAP);
+      row.forEach(o => { o.l = Math.max(0, o.l); });
+      const off = LEAD + (r ? Math.max(...rowsOf[0].map(o => o.h)) + 8 : 0);
+      row.forEach(o => {
+        const el = els[o.i], a = items[o.i];
+        // el punto de anclaje dentro de la etiqueta: el borde más cercano a su punto en la barra
+        const ax = Math.max(o.l + 2, Math.min(o.l + o.w - 2, o.x));
+        el.classList.toggle('to-r', o.x >= o.l + o.w - 2);
+        el.classList.toggle('to-c', o.x > o.l + 2 && o.x < o.l + o.w - 2 && Math.abs(o.x - (o.l + o.w / 2)) < 2);
+        el.style.left = o.l + 'px';
+        el.style[up ? 'bottom' : 'top'] = off + 'px';
+        const path = document.createElementNS(NS, 'path'), y0 = 0, y1 = off - 2, m = (y0 + y1) / 2;
+        path.setAttribute('d', 'M' + o.x + ' ' + y0 + ' C' + o.x + ' ' + m + ' ' + ax + ' ' + m + ' ' + ax + ' ' + y1);
+        path.setAttribute('class', 'tk-' + a.k);
+        svg.appendChild(path);
+        H = Math.max(H, off + o.h);
+      });
     });
-    box.style.height = ((maxRow + 1) * ROW + 12) + 'px';
+    box.style.height = H + 'px';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    if (up) svg.style.transform = 'scaleY(-1)';
   });
   document.querySelectorAll('.ann [data-detail]').forEach(b => b.onclick = () => openDrawer(b.dataset.detail));
 }
