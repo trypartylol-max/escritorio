@@ -107,7 +107,7 @@ function render(d) {
   const free = Math.max(0, budget - spent - fut);
   ANN = {
     top: [
-      { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: d.pago && d.pago.amount ? '+' + money(d.pago.amount) + ' este pago' : '', d: 'earn' },
+      { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: d.pago ? '+' + money(d.pago.amount || 0) + ' este pago' : '', d: 'earn' },
       { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'budget' }
     ],
     bot: [
