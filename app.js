@@ -107,7 +107,7 @@ function render(d) {
   const free = Math.max(0, budget - spent - fut);
   ANN = {
     top: [
-      { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: week ? '+' + money(week) + ' semana' : '', d: 'earn' },
+      { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: d.pago && d.pago.amount ? '+' + money(d.pago.amount) + ' este pago' : '', d: 'earn' },
       { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'budget' }
     ],
     bot: [
@@ -442,6 +442,8 @@ function toast(msg, act, fn) {
 /* ---------- agregar evento (texto libre, con vista previa) ---------- */
 const EV_HIST = 'esc-ev-hist';
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const pagoTxt = p => { const a = new Date(p.from + 'T12:00'), b = new Date(p.to + 'T12:00'); return a.getDate() + '–' + b.getDate() + ' ' + b.toLocaleDateString('es', { month: 'short' }).replace('.', ''); };
+const pagoCobro = p => { const c = new Date(p.to + 'T12:00'); c.setDate(c.getDate() + 2); return c.getDate() + ' ' + c.toLocaleDateString('es', { month: 'short' }).replace('.', ''); };
 const fmtDay = d => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / 864e5); return n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : cap(d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')); };
 const fmtHM = d => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 function evWhen(r) {
@@ -584,7 +586,7 @@ function openDrawer(kind) {
   const row = (a, b, s) => '<div class="row2"><span>' + a + (s ? '<small>' + s + '</small>' : '') + '</span><span class="pv">' + b + '</span></div>';
   let h = '';
   if (kind === 'budget') h = '<h2>Budget de ' + esc(d.month) + '</h2><div class="big pv">' + moneyH(budget - spent) + '</div>' + row('Budget', money(budget)) + row('Gastado', money(spent)) + row('Futuros', money(fut), 'marcados con # o ?') + row('Con futuros te queda', money(budget - spent - fut)) + '<div class="row2"><span>Ver todo en Caja</span><span><a href="' + PRIV + '?p=caja" target="_blank" rel="noopener" style="color:var(--in)">abrir ↗</a></span></div>';
-  if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Base del mes', money(earned - week)) + row('Esta semana (SHAAH)', money(week), 'se suma sola cada hora');
+  if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Base del mes', money(earned - week)) + row('Work cobrado este mes (SHAAH)', money(week), 'se suma sola cada hora') + (d.pago ? row('Pago en curso · ' + pagoTxt(d.pago), money(d.pago.amount || 0), 'entra el ' + pagoCobro(d.pago)) : '');
   if (kind === 'spent') {
     const names = {}; (d.cats || []).forEach(c => { names[c.code] = c.name; });
     const prev = {}; (d.cmp || []).forEach(x => { prev[x.name] = x.prevFull || 0; });
