@@ -508,3 +508,10 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 
 .an:focus{outline:none}.an:focus-visible{outline:2px solid rgba(233,237,242,.55);outline-offset:4px;border-radius:6px}
 .drawer :focus{outline:none}.drawer :focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:2px;border-radius:6px}
+
+/* Movimiento suave (2026-12-08): la barra crece y sus marcas se desplazan; el panel sale deslizando */
+.mb-spent,.mb-fut,.mb-over{transition:width .8s cubic-bezier(.2,.8,.2,1),left .8s cubic-bezier(.2,.8,.2,1)}
+.mb-pace,.mb-earn,.mb-end{transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.drawer.closing{animation:slide-out .19s ease-in forwards}.scrim.closing{animation:fade-out .19s ease-in forwards}
+@keyframes slide-out{to{transform:translateX(30px);opacity:0}}@keyframes fade-out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mb-spent,.mb-fut,.mb-over,.mb-pace,.mb-earn,.mb-end{transition:none}}

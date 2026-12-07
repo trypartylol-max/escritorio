@@ -138,7 +138,7 @@ function render(d) {
 }
 
 /* ---------- etiquetas de la barra: una fila, separadas en horizontal y unidas a su punto con una guía curva ---------- */
-let ANN = null;
+let ANN = null; const annPrev = {};
 function layoutAnn() {
   if (!ANN) return;
   const NS = 'http://www.w3.org/2000/svg', GAP = 22, LEAD = 14;
@@ -181,6 +181,8 @@ function layoutAnn() {
     if (up) svg.style.transform = 'scaleY(-1)';
   });
   document.querySelectorAll('.ann [data-detail]').forEach(b => b.onclick = () => openDrawer(b.dataset.detail));
+  // las cifras de la barra suben contando desde su valor anterior (o desde 0 al cargar)
+  [...ANN.top, ...ANN.bot].forEach(a => { const el = document.querySelector('.ann .an-' + a.k + ' b.pv'); if (!el) return; el._v = annPrev[a.k] ?? 0; countTo(el, a.v); annPrev[a.k] = a.v; });
 }
 let annT; window.addEventListener('resize', () => { clearTimeout(annT); annT = setTimeout(layoutAnn, 80); });
 
@@ -675,14 +677,18 @@ function openDrawer(kind) {
   }
   if (kind === 'bal') h = '<h2>Balance</h2><div class="big pv" style="color:' + (earned - spent < 0 ? 'var(--out)' : 'var(--in)') + '">' + moneyH(earned - spent) + '</div>' + row('Ganado', money(earned)) + row('Gastado', money(spent)) + row('Futuros', money(fut)) + row('Con futuros', money(earned - spent - fut));
   $('drawerBody').innerHTML = h; $('drawer').dataset.kind = kind;
+  clearTimeout(drawerCloseT); $('drawer').classList.remove('closing'); $('scrim').classList.remove('closing');
   if ($('drawer').hidden) drawerOpener = document.activeElement;
   $('drawer').hidden = false; $('scrim').hidden = false;
   $('drawerX').focus({ preventScroll: true });
 }
-let drawerOpener = null;
+let drawerOpener = null, drawerCloseT = 0;
 function closeDrawer() {
   if ($('drawer').hidden) return;
-  $('drawer').hidden = true; $('scrim').hidden = true; $('drawer').dataset.kind = '';
+  const dr = $('drawer'), sc = $('scrim');
+  const done = () => { dr.classList.remove('closing'); sc.classList.remove('closing'); dr.hidden = true; sc.hidden = true; dr.dataset.kind = ''; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+  else { dr.classList.add('closing'); sc.classList.add('closing'); drawerCloseT = setTimeout(done, 190); }
   const o = drawerOpener; drawerOpener = null;
   if (o && document.contains(o)) o.focus({ preventScroll: true });
   else { const k = document.querySelector('.ann .an:focus'); if (k) k.blur(); }
