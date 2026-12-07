@@ -599,7 +599,7 @@ function openDrawer(kind) {
   const row = (a, b, s) => '<div class="row2"><span>' + a + (s ? '<small>' + s + '</small>' : '') + '</span><span class="pv">' + b + '</span></div>';
   let h = '';
   if (kind === 'budget') h = '<h2>Budget de ' + esc(d.month) + '</h2><div class="big pv">' + moneyH(budget - spent) + '</div>' + row('Budget', money(budget)) + row('Gastado', money(spent)) + row('Futuros', money(fut), 'marcados con # o ?') + row('Con futuros te queda', money(budget - spent - fut)) + '<div class="row2"><span>Ver todo en Caja</span><span><a href="' + PRIV + '?p=caja" target="_blank" rel="noopener" style="color:var(--in)">abrir ↗</a></span></div>';
-  if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Pagos cerrados del mes', money(earned - (d.pago ? d.pago.amount || 0 : 0))) + (d.pago ? row('Este pago · ' + pagoTxt(d.pago), money(d.pago.amount || 0), 'SHAAH ' + money(d.pago.shaah || 0) + ' + a mano ' + money(d.pago.manual || 0) + ' · entra el ' + pagoCobro(d.pago)) : '');
+  if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Pagos cerrados del mes', money(earned - (d.pago ? d.pago.amount || 0 : 0))) + (d.pago ? row('Este pago · ' + pagoTxt(d.pago), money(d.pago.amount || 0), 'SHAAH · entra el ' + pagoCobro(d.pago)) : '');
   if (kind === 'spent') {
     const names = {}; (d.cats || []).forEach(c => { names[c.code] = c.name; });
     const prev = {}; (d.cmp || []).forEach(x => { prev[x.name] = x.prevFull || 0; });
