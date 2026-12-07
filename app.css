@@ -505,3 +505,6 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .dbar{height:3px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:7px;overflow:hidden;max-width:220px}
 .dbar i{display:block;height:100%;border-radius:2px;background:var(--c-spent,#ee7a68);opacity:.75}
 .dmaybe{color:var(--c-fut,#e0b04f)}
+
+.an:focus{outline:none}.an:focus-visible{outline:2px solid rgba(233,237,242,.55);outline-offset:4px;border-radius:6px}
+.drawer :focus{outline:none}.drawer :focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:2px;border-radius:6px}

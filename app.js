@@ -142,7 +142,8 @@ let ANN = null;
 function layoutAnn() {
   if (!ANN) return;
   const NS = 'http://www.w3.org/2000/svg', GAP = 22, LEAD = 14;
-  [['annTop', ANN.top, true], ['annBot', ANN.bot, false]].forEach(([id, items, up]) => {
+  [['annTop', ANN.top, true], ['annBot', ANN.bot, false]].forEach(([id, items0, up]) => {
+    const items = items0.slice().sort((p, q) => p.x - q.x); // orden de izquierda a derecha (también para Tab)
     const box = $(id), W = box.clientWidth || 1;
     box.innerHTML = '<svg class="lead" aria-hidden="true"></svg>' + items.map(a => '<button type="button" class="an an-' + a.k + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + money(a.v) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button>').join('');
     const els = [...box.querySelectorAll('.an')], svg = box.querySelector('svg');
@@ -674,9 +675,27 @@ function openDrawer(kind) {
   }
   if (kind === 'bal') h = '<h2>Balance</h2><div class="big pv" style="color:' + (earned - spent < 0 ? 'var(--out)' : 'var(--in)') + '">' + moneyH(earned - spent) + '</div>' + row('Ganado', money(earned)) + row('Gastado', money(spent)) + row('Futuros', money(fut)) + row('Con futuros', money(earned - spent - fut));
   $('drawerBody').innerHTML = h; $('drawer').dataset.kind = kind;
+  if ($('drawer').hidden) drawerOpener = document.activeElement;
   $('drawer').hidden = false; $('scrim').hidden = false;
+  $('drawerX').focus({ preventScroll: true });
 }
-function closeDrawer() { $('drawer').hidden = true; $('scrim').hidden = true; $('drawer').dataset.kind = ''; }
+let drawerOpener = null;
+function closeDrawer() {
+  if ($('drawer').hidden) return;
+  $('drawer').hidden = true; $('scrim').hidden = true; $('drawer').dataset.kind = '';
+  const o = drawerOpener; drawerOpener = null;
+  if (o && document.contains(o)) o.focus({ preventScroll: true });
+  else { const k = document.querySelector('.ann .an:focus'); if (k) k.blur(); }
+}
+// Tab se queda dentro del panel mientras está abierto
+$('drawer').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...$('drawer').querySelectorAll('button,a[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent);
+  if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
 $('drawerBody').addEventListener('click', async ev => {
   const b = ev.target.closest('.rdel'); if (!b) return;
   const x = ($('drawerBody')._recent || [])[+b.dataset.i]; if (!x) return;
