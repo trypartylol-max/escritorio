@@ -88,7 +88,7 @@ function render(d) {
   $('pct').className = 'pill pv ' + (p >= 1 ? 'bad' : ahead ? 'warn' : 'ok');
   $('daysPill').textContent = (dim - day) + (dim - day === 1 ? ' día' : ' días');
   $('futBox').hidden = !fut;
-  if (fut) { countTo($('leftFut'), left - fut); $('leftFut').style.color = left - fut < 0 ? 'var(--c-spent)' : ''; $('futAmt').innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>−' + money(fut) + ' agendados'; }
+  if (fut) { countTo($('leftFut'), left - fut); $('leftFut').style.color = left - fut < 0 ? 'var(--c-spent)' : ''; $('futAmt').innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="fc-t"><b>−' + money(fut) + '</b><small>agendados</small></span>'; }
 
   // barra única anotada: cada nombre y cantidad aparece una vez, junto a su parte de la barra
   const S = Math.max(budget, earned, spent + fut, 1), pc = v => Math.max(0, Math.min(100, v / S * 100));

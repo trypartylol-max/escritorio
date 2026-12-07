@@ -273,7 +273,11 @@ html{background-color:#0a0b0d}
 .fv{font-size:clamp(28px,2.2vw,40px);font-weight:400;letter-spacing:-.035em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;color:#bfe3cf}
 .fv .cur{font-size:.5em}
 .fchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#e2c27a;background:rgba(212,168,75,.12);border:1px solid rgba(212,168,75,.22);border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fchip svg{opacity:.85}
+.fchip svg{opacity:.85;flex:none}
+.fchip{border-radius:12px;padding:5px 10px}
+.fchip .fc-t{display:flex;flex-direction:column;line-height:1.15}
+.fchip .fc-t b{font-weight:600}
+.fchip .fc-t small{font-size:10px;opacity:.8;letter-spacing:.02em}
 @media(max-width:560px){.hv{font-size:44px}.fv{font-size:26px}.hvrow{gap:14px}.hvf{padding-left:14px}.fchip{font-size:11px;padding:2px 7px}}
 /* cápsulas % usado + días, y box del budget centrado */
 .k-hero .pills{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
