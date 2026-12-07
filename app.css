@@ -499,3 +499,9 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .mc.zero .sv b{color:#5f6670}
 .mc .s b.nx{color:#e6bb5c;font-weight:600}
 .dnote{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mut,#8b8f98)}
+.dsub{margin:-6px 0 14px;font-size:12px;color:var(--mut,#8b8f98)}
+.dh{margin:20px 0 4px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#8b8f98)}
+.drow>span:first-child{flex:1;min-width:0}
+.dbar{height:3px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:7px;overflow:hidden;max-width:220px}
+.dbar i{display:block;height:100%;border-radius:2px;background:var(--c-spent,#ee7a68);opacity:.75}
+.dmaybe{color:var(--c-fut,#e0b04f)}

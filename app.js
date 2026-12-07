@@ -108,9 +108,9 @@ function render(d) {
     ],
     bot: [
       { x: pc(Math.min(spent, budget)), k: 'spent', n: 'Gastado', v: spent, d: 'spent', align: spent > budget ? 'c' : 'r' },
-      fut ? { x: pc(spent + fut / 2), k: 'fut', n: 'Futuros', v: fut, d: 'budget' } : null,
-      spent > budget ? { x: pc(budget + (spent - budget) / 2), k: 'over', n: 'Exceso', v: spent - budget, d: 'spent' } : null,
-      free > 0 ? { x: pc(spent + fut + free / 2), k: 'free', n: 'Libre', v: free, d: 'budget' } : null,
+      fut ? { x: pc(spent + fut / 2), k: 'fut', n: 'Futuros', v: fut, d: 'fut' } : null,
+      spent > budget ? { x: pc(budget + (spent - budget) / 2), k: 'over', n: 'Exceso', v: spent - budget, d: 'over' } : null,
+      free > 0 ? { x: pc(spent + fut + free / 2), k: 'free', n: 'Libre', v: free, d: 'free' } : null,
       { x: pc(budget), k: 'budget', n: 'Budget', v: budget, d: 'budget', align: 'r' }
     ].filter(Boolean)
   };
@@ -594,8 +594,59 @@ function openDrawer(kind) {
   const d = D, budget = d.budget || 0, spent = d.spent || 0, earned = d.earned || 0, fut = d.future || 0, week = d.week || 0;
   const row = (a, b, s) => '<div class="row2"><span>' + a + (s ? '<small>' + s + '</small>' : '') + '</span><span class="pv">' + b + '</span></div>';
   let h = '';
-  if (kind === 'budget') h = '<h2>Budget de ' + esc(d.month) + '</h2><div class="big pv">' + moneyH(budget - spent) + '</div>' + row('Budget', money(budget)) + row('Gastado', money(spent)) + row('Futuros', money(fut), 'marcados con # o ?') + row('Con futuros te queda', money(budget - spent - fut)) + '<div class="row2"><span>Ver todo en Caja</span><span><a href="' + PRIV + '?p=caja" target="_blank" rel="noopener" style="color:var(--in)">abrir ↗</a></span></div>';
-  if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Pagos cerrados del mes', money(earned - (d.pago ? d.pago.amount || 0 : 0))) + (d.pago ? row('Este pago · ' + pagoTxt(d.pago), money(d.pago.amount || 0), 'SHAAH · entra el ' + pagoCobro(d.pago)) : '');
+  const now0 = new Date(), dayN = now0.getDate(), dimN = new Date(now0.getFullYear(), now0.getMonth() + 1, 0).getDate(), leftN = dimN - dayN;
+  const catName = {}; (d.cats || []).forEach(c => { catName[c.code] = c.name; }); (d.catb || []).forEach(c => { catName[c.code] = c.name; });
+  const COTD = ['sup', 'com', 'jag', 'alc', 'gas', 'cas', 'dat', 'soc', 'gen', 'cp'];
+  const bar = (a, b) => '<div class="dbar"><i style="width:' + Math.max(0, Math.min(100, b ? a / b * 100 : 0)) + '%"></i></div>';
+  const list = (items) => items.map(x => '<div class="row2 drow"><span>' + x.a + (x.s ? '<small>' + x.s + '</small>' : '') + (x.bar || '') + '</span><span class="pv">' + x.b + '</span></div>').join('');
+  if (kind === 'budget') {
+    const cb = (d.catb || []).filter(c => c.budget > 1);
+    const grp = { fij: 0, cot: 0, otr: 0 }, grpS = { fij: 0, cot: 0, otr: 0 };
+    cb.forEach(c => { const k = c.code === 'fij' ? 'fij' : COTD.includes(c.code) ? 'cot' : 'otr'; grp[k] += c.budget; grpS[k] += c.spent || 0; });
+    h = '<h2>Budget de ' + esc(d.month) + '</h2><div class="big pv">' + moneyH(budget) + '</div>' +
+      '<p class="dsub">' + Math.round(budget ? spent / budget * 100 : 0) + '% usado · ' + money(budget / dimN) + ' por día</p>' +
+      list([
+        { a: 'Fijos', s: money(grpS.fij) + ' pagado', b: money(grp.fij), bar: bar(grpS.fij, grp.fij) },
+        { a: 'Día a día', s: 'súper, comida, jagim, transporte, dates… · ' + money(grpS.cot) + ' gastado', b: money(grp.cot), bar: bar(grpS.cot, grp.cot) },
+        { a: 'Resto', s: 'ahorro, cursos, deudas, negocio… · ' + money(grpS.otr) + ' gastado', b: money(grp.otr), bar: bar(grpS.otr, grp.otr) }
+      ]) +
+      '<h3 class="dh">Más grandes</h3>' + list(cb.slice().sort((a, b) => b.budget - a.budget).slice(0, 6).map(c => ({ a: esc(c.name), s: money(c.spent || 0) + ' gastado', b: money(c.budget), bar: bar(c.spent || 0, c.budget) }))) +
+      '<div class="row2"><span>Editar budget en Caja</span><span><a href="' + PRIV + '?p=caja" target="_blank" rel="noopener" style="color:var(--in)">abrir ↗</a></span></div>';
+  }
+  if (kind === 'fut') {
+    const F = d.futList || [], sure = F.filter(x => x.m === '#').reduce((s, x) => s + x.a, 0), maybe = F.filter(x => x.m === '?').reduce((s, x) => s + x.a, 0);
+    h = '<h2>Futuros</h2><div class="big pv" style="color:var(--c-fut,#e2c27a)">' + moneyH(fut) + '</div>' +
+      '<p class="dsub">Agendados para este mes y todavía sin pagar</p>' +
+      (F.length ? list(F.slice().sort((a, b) => b.a - a.a).map(x => ({ a: esc(x.n || catName[x.c] || x.c), s: esc(catName[x.c] || x.c || '') + (x.m === '?' ? ' · <span class="dmaybe">quizá</span>' : ''), b: money(x.a) }))) : '') +
+      (maybe ? row('Seguros (#)', money(sure)) + row('Quizá (?)', money(maybe), 'si no se pagan, te quedan libres') : '') +
+      row('Con futuros te queda', money(budget - spent - fut), leftN > 0 ? money((budget - spent - fut) / leftN) + ' por día · ' + leftN + ' días' : '') +
+      '<p class="dnote">Se apuntan en la hoja del mes, arriba de "PAGADO", con # (seguro) o ? (quizá). Al pagarlos, muévelos abajo.</p>';
+  }
+  if (kind === 'free') {
+    const rest = budget - spent - fut, perDay = leftN > 0 ? rest / leftN : rest;
+    const cot = (d.catb || []).filter(c => COTD.includes(c.code) && c.budget > 1).map(c => ({ c, r: c.budget - (c.spent || 0) })).sort((a, b) => b.r - a.r);
+    h = '<h2>Libre</h2><div class="big pos pv">' + moneyH(Math.max(0, rest)) + '</div>' +
+      '<p class="dsub">Budget − gastado − futuros</p>' +
+      row('Por día', money(perDay), leftN + (leftN === 1 ? ' día' : ' días') + ' hasta fin de mes') +
+      row('Por semana', money(perDay * 7)) +
+      row('Si no gastas más', money(rest), 'lo que ahorrarías este mes') +
+      (cot.length ? '<h3 class="dh">Lo que queda del día a día</h3>' + list(cot.map(x => ({ a: esc(x.c.name), s: money(x.c.spent || 0) + ' de ' + money(x.c.budget), b: x.r >= 0 ? money(x.r) : '<span style="color:var(--c-spent)">−' + money(-x.r) + '</span>', bar: bar(x.c.spent || 0, x.c.budget) }))) : '');
+  }
+  if (kind === 'over') {
+    const ov = (d.catb || []).filter(c => (c.spent || 0) > c.budget && c.budget > 0).map(c => ({ c, x: c.spent - c.budget })).sort((a, b) => b.x - a.x);
+    h = '<h2>Exceso</h2><div class="big neg pv">' + moneyH(spent - budget) + '</div><p class="dsub">Gastado por encima del budget del mes</p>' +
+      (ov.length ? '<h3 class="dh">Categorías pasadas</h3>' + list(ov.map(o => ({ a: esc(o.c.name), s: money(o.c.spent) + ' de ' + money(o.c.budget), b: '+' + money(o.x), bar: bar(o.c.spent, o.c.budget) }))) : '');
+  }
+  if (kind === 'earn') {
+    const pg = d.pago, closed = earned - (pg ? pg.amount || 0 : 0);
+    h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' +
+      '<p class="dsub">Por fecha de cobro: lo del 23 a fin de mes cuenta en el mes siguiente</p>' +
+      row('Pagos cerrados del mes', money(closed)) +
+      (pg ? row('Este pago · ' + pagoTxt(pg), money(pg.amount || 0), 'milestones + Work extra · entra el ' + pagoCobro(pg)) : '') +
+      row('Gastado', money(spent)) +
+      row('Balance', '<span style="color:' + (earned - spent < 0 ? 'var(--c-spent)' : 'var(--c-earn)') + '">' + (earned - spent < 0 ? '−' : '') + money(Math.abs(earned - spent)) + '</span>', fut ? 'con futuros ' + money(earned - spent - fut) : '') +
+      '<div class="row2"><span>Apuntar Work extra</span><span><a href="../shaah/" target="_blank" rel="noopener" style="color:var(--in)">SHAAH ↗</a></span></div>';
+  }
   if (kind === 'pace') {
     const now = new Date(), day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), left = dim - day;
     const perDay = budget / dim, pace = perDay * day, diff = spent - pace, rest = budget - spent - fut;
