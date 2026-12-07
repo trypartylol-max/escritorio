@@ -498,3 +498,4 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .mc .sv span{font-size:13px;color:#7d8590}
 .mc.zero .sv b{color:#5f6670}
 .mc .s b.nx{color:#e6bb5c;font-weight:600}
+.dnote{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mut,#8b8f98)}

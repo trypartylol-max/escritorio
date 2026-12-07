@@ -104,7 +104,7 @@ function render(d) {
   ANN = {
     top: [
       { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: d.pago ? '+' + money(d.pago.amount || 0) + ' este pago' : '', d: 'earn' },
-      { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'budget' }
+      { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'pace' }
     ],
     bot: [
       { x: pc(Math.min(spent, budget)), k: 'spent', n: 'Gastado', v: spent, d: 'spent', align: spent > budget ? 'c' : 'r' },
@@ -596,6 +596,18 @@ function openDrawer(kind) {
   let h = '';
   if (kind === 'budget') h = '<h2>Budget de ' + esc(d.month) + '</h2><div class="big pv">' + moneyH(budget - spent) + '</div>' + row('Budget', money(budget)) + row('Gastado', money(spent)) + row('Futuros', money(fut), 'marcados con # o ?') + row('Con futuros te queda', money(budget - spent - fut)) + '<div class="row2"><span>Ver todo en Caja</span><span><a href="' + PRIV + '?p=caja" target="_blank" rel="noopener" style="color:var(--in)">abrir ↗</a></span></div>';
   if (kind === 'earn') h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' + row('Pagos cerrados del mes', money(earned - (d.pago ? d.pago.amount || 0 : 0))) + (d.pago ? row('Este pago · ' + pagoTxt(d.pago), money(d.pago.amount || 0), 'SHAAH · entra el ' + pagoCobro(d.pago)) : '');
+  if (kind === 'pace') {
+    const now = new Date(), day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), left = dim - day;
+    const perDay = budget / dim, pace = perDay * day, diff = spent - pace, rest = budget - spent - fut;
+    const over = (d.catb || []).filter(c => c.budget > 1 && c.spent > c.budget * day / dim * 1.05).map(c => ({ n: c.name, x: c.spent - c.budget * day / dim })).sort((a, b) => b.x - a.x).slice(0, 4);
+    h = '<h2>Ritmo hoy</h2><div class="big pv">' + moneyH(pace) + '</div>' +
+      row('Budget del mes', money(budget), money(perDay) + ' por día (' + dim + ' días)') +
+      row('Días que ya pasaron', day + ' de ' + dim, money(perDay) + ' × ' + day) +
+      row('Gastado', money(spent), diff > 0 ? money(diff) + ' por encima del ritmo' : money(-diff) + ' por debajo del ritmo') +
+      (left > 0 ? row('Para el resto del mes', money(Math.max(0, rest)), (rest > 0 ? money(rest / left) + ' por día' : 'sin margen') + ' · ' + left + (left === 1 ? ' día' : ' días') + (fut ? ' · ya descontados ' + money(fut) + ' de futuros' : '')) : '') +
+      (over.length ? '<div class="row2"><span>Por encima de su ritmo<small>' + over.map(o => esc(o.n) + ' +' + money(o.x)).join(' · ') + '</small></span><span></span></div>' : '') +
+      '<p class="dnote">El ritmo reparte todo el budget (renta incluida) por igual entre los días del mes. Los pagos grandes de principio de mes te ponen por encima un tiempo; es normal.</p>';
+  }
   if (kind === 'spent') {
     const names = {}; (d.cats || []).forEach(c => { names[c.code] = c.name; });
     const prev = {}; (d.cmp || []).forEach(x => { prev[x.name] = x.prevFull || 0; });
