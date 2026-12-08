@@ -3,7 +3,7 @@
    que solo vive en este dispositivo (localStorage). Este archivo no contiene datos personales. */
 const API = 'https://script.google.com/macros/s/AKfycbyljFHpv10NvGR2XKSZTw401TdhNsw_KeL53iIgMKIHxaL5y1ll-J5PwLUepsBu1FkVDQ/exec';
 const PRIV = 'https://script.google.com/macros/s/AKfycbz7uwOF4lhMMvCY0L_ttaWZ09Bi6fUaO7t3C49FxJXe6mVxvvBvZuizQhfC5DKJ-Y6hPw/exec';
-const LS = { key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open' };
+const LS = { key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
 const SECTIONS = ['Apps', 'Forms', 'Dinero'];
 const BUILTIN = [
   { s: 'Apps', n: 'Torre de Control', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
@@ -419,7 +419,16 @@ function renderAgenda(list) {
   $('agenda').innerHTML = busy.length ? busy.map(x => '<div class="day"><div class="dd' + (x.i ? '' : ' today') + '"><small>' + (x.i ? esc(x.d.toLocaleDateString('es', { weekday: 'short' }).replace('.', '')) : 'Hoy') + '</small><b>' + x.d.getDate() + '</b></div><div class="devs">' +
     x.ev.map(e => '<div class="ev"><span class="d" style="background:' + esc(e.c || '#6aa0e6') + '"></span><span class="h">' + (e.all ? 'día' : new Date(e.s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })) + '</span><span>' + esc(e.t) + '</span></div>').join('') + '</div></div>').join('')
     : 'Libre los próximos 5 días';
+  const more = busy.length - 1;
+  $('agMore').textContent = more > 0 ? '+' + more + (more === 1 ? ' día' : ' días') : '';
 }
+function agCol(c) {
+  $('agCard').classList.toggle('col', c);
+  $('agTog').setAttribute('aria-expanded', String(!c));
+  set(LS.agc, c);
+}
+agCol(get(LS.agc, false));
+$('agTog').onclick = () => agCol(!$('agCard').classList.contains('col'));
 
 /* ---------- carga ---------- */
 function setStatus(ok, at) {

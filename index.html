@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
-<link rel="stylesheet" href="./app.css?v=2b729bf7">
+<link rel="stylesheet" href="./app.css?v=fb88e9e6">
 </head>
 <body>
 
@@ -57,7 +57,7 @@
       <div class="ann ann-bot" id="annBot"></div>
     </div>
   </section>
-  <div class="card" id="agCard"><h2 class="h2row">Próximos días<button type="button" class="evadd" id="evAdd" aria-label="Agregar evento (tecla E)">+ evento</button></h2>
+  <div class="card" id="agCard"><h2 class="h2row"><button type="button" class="agtog" id="agTog" aria-expanded="true" title="Colapsar / expandir"><span>Próximos días</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg><small id="agMore"></small></button><button type="button" class="evadd" id="evAdd" aria-label="Agregar evento (tecla E)">+ evento</button></h2>
         <form class="evf" id="evForm" hidden autocomplete="off">
           <label class="sr" for="evIn">Evento</label><input id="evIn" list="evList" placeholder="Dentista mañana 18:30" autocomplete="off">
           <datalist id="evList"></datalist>
@@ -134,6 +134,6 @@
 
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="./evento.js?v=9c348668"></script>
-<script src="./app.js?v=ea2faf08"></script>
+<script src="./app.js?v=ab14200e"></script>
 </body>
 </html>
