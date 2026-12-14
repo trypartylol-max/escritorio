@@ -1,0 +1,116 @@
+// Tests del escritorio: abre la página real con un servidor local y la API de Apps Script simulada.
+// Uso:  npm install && CHROMIUM_PATH=/ruta/a/chrome npm test
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright-core');
+
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+let server, browser, base;
+
+// Datos de ejemplo con la misma forma que devuelve la API ({op:'all'}).
+const DATA = {
+  month: 'diciembre', sheet: 'Dec26', earned: 3546, week: 1368, spent: 4076, budget: 10800, future: 1443,
+  pago: { from: '2026-12-01', to: '2026-12-07', amount: 1368 },
+  futList: [{ m: '#', a: 800, c: 'cur', n: 'A1 moto' }, { m: '?', a: 107, c: 'fij', n: 'arnona' }, { m: '#', a: 536, c: 'neg', n: 'varios' }],
+  cats: [{ code: 'fij', name: 'Fijos' }, { code: 'sup', name: 'Supermercado' }, { code: 'com', name: 'Comida fuera' }],
+  catb: [{ code: 'fij', name: 'Fijos', spent: 2569, budget: 2900 }, { code: 'sup', name: 'Supermercado', spent: 35, budget: 700 }, { code: 'com', name: 'Comida fuera', spent: 20, budget: 400 }, { code: 'wil', name: 'Wilsones', spent: 720, budget: 900 }],
+  cmp: [], prevMonth: 'noviembre', recent: [], quick: [],
+  metas: [{ name: 'Moto', saved: 6980, target: 7400, miles: [7400, 7900], step: 0, final: 14000 }],
+  vouchers: [{ group: 'comida', name: 'Nofesh', what: 'jufsha 2025', amount: 3500, vence: '2028' }]
+};
+
+before(async () => {
+  server = http.createServer((q, s) => {
+    let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/escritorio/, '');
+    if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(ROOT, p);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
+    s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(s);
+  });
+  await new Promise(r => server.listen(0, r));
+  base = 'http://localhost:' + server.address().port + '/escritorio/';
+  const exe = process.env.CHROMIUM_PATH;
+  if (!exe) throw new Error('Define CHROMIUM_PATH con la ruta de Chrome/Chromium');
+  browser = await chromium.launch({ executablePath: exe });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+async function open(t, viewport = { width: 2560, height: 1300 }, opts = {}) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
+  t.after(() => ctx.close());
+  await ctx.addInitScript(() => localStorage.setItem('esc-key', JSON.stringify('k')));
+  const page = await ctx.newPage();
+  const errors = [], posts = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('https://script.google.com/**', r => {
+    const body = r.request().postData(); if (body) { try { posts.push(JSON.parse(body)); } catch (e) {} }
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: DATA, agenda: [] }) });
+  });
+  await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.goto(base);
+  await page.waitForSelector('.ann .an');
+  return { page, errors, posts };
+}
+
+for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844]]) {
+  test(`carga sin errores a ${w}px y muestra la barra del budget`, async t => {
+    const { page, errors } = await open(t, { width: w, height: h });
+    const labels = await page.locator('.ann .an').allInnerTexts();
+    for (const k of ['GANADO', 'GASTADO', 'FUTUROS', 'LIBRE', 'BUDGET']) assert.ok(labels.some(l => l.toUpperCase().includes(k)), k);
+    if (w >= 1000) assert.ok(labels.some(l => /este pago/.test(l)), 'Ganado muestra el pago en curso'); // en móvil esa línea se oculta
+    assert.deepEqual(errors, []);
+  });
+}
+
+test('las etiquetas de la barra no se pisan', async t => {
+  const { page } = await open(t, { width: 1440, height: 900 });
+  const boxes = await page.$$eval('.ann', rows => rows.map(r => [...r.querySelectorAll('.an')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })));
+  for (const row of boxes) for (let i = 0; i < row.length; i++) for (let j = i + 1; j < row.length; j++) {
+    const [a, b] = [row[i], row[j]];
+    const overlap = a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+    assert.equal(overlap, false, `etiquetas ${i} y ${j} se pisan`);
+  }
+});
+
+test('Tab recorre la barra de izquierda a derecha y cada etiqueta abre su propio detalle', async t => {
+  const { page } = await open(t);
+  const kinds = await page.$$eval('#annTop .an, #annBot .an', els => els.map(e => e.dataset.detail));
+  for (const row of ['#annTop', '#annBot']) {
+    const xs = await page.$$eval(row + ' .an', els => els.map(e => e.getBoundingClientRect().left));
+    assert.deepEqual(xs, [...xs].sort((a, b) => a - b), row + ' en orden visual');
+  }
+  assert.equal(new Set(kinds).size, kinds.length, 'cada etiqueta tiene su detalle');
+  for (const k of kinds) {
+    await page.locator(`.an[data-detail="${k}"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#drawer:not([hidden])');
+    assert.equal(await page.evaluate(() => document.getElementById('drawer').contains(document.activeElement)), true, k + ': foco dentro del panel');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('drawer').hidden);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.detail), k, k + ': Esc devuelve el foco');
+  }
+});
+
+test('el detalle de Futuros lista cada futuro y separa los "quizá"', async t => {
+  const { page } = await open(t);
+  await page.click('.an[data-detail="fut"]');
+  const text = await page.locator('#drawer').innerText();
+  for (const n of ['A1 moto', 'arnona', 'quizá']) assert.match(text, new RegExp(n));
+});
+
+test('⌘K entiende "45 super shufersal" y apunta el gasto', async t => {
+  const { page, posts } = await open(t, { width: 1440, height: 900 });
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('45 super shufersal');
+  const first = await page.locator('.pi').first().innerText();
+  assert.match(first, /45/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => true);
+  await page.waitForTimeout(300);
+  const g = posts.find(p => p.op === 'gasto');
+  assert.ok(g, 'se envió el gasto');
+  assert.equal(Number(g.monto), 45);
+});

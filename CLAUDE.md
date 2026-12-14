@@ -11,6 +11,10 @@ Lanzador personal que une las apps del propietario. Proyecto **independiente**: 
 - API de Apps Script (constantes `API` y `PRIV` en `app.js`), atada a la hoja Plata26 del propietario. El código de esa API no está en este repo.
 - Credencial: clave del dispositivo en localStorage (`esc-key`) o JWT de la sesión de Supabase.
 
+## Tests
+- `npm install` y `CHROMIUM_PATH=/ruta/a/chrome npm test` (Playwright, ~30 s). Abren la página real con un servidor local y la API de Apps Script simulada (`tests/escritorio.test.cjs`): carga sin errores a 2560/1440/390 px, etiquetas de la barra sin pisarse, Tab/Enter/Esc por la barra y sus detalles, futuros y ⌘K. Córrelos antes de publicar y añade un caso cuando cambies algo de la barra o los detalles.
+- En este entorno: `CHROMIUM_PATH=$(ls -d /opt/pw-browsers/chromium-1243/chrome-linux*/chrome)`.
+
 ## Publicar
 - GitHub Pages sirve `main`. El propietario revisa antes: no hagas merge de un cambio visible sin su "publica".
 - Al cambiar archivos: actualiza `?v=` en `index.html` y sube `CACHE` en `sw.js`.
