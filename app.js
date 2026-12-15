@@ -12,7 +12,7 @@ const BUILTIN = [
   { s: 'Dinero', n: 'Caja', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
   { s: 'Dinero', n: 'Libro Mayor', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' },
   { s: 'Apps', n: 'Cocina', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
-  { s: 'Apps', n: 'WiFi Doctor', i: '📶', c: '#13232e', u: PRIV + '?p=wifi' }
+  { s: 'Apps', n: 'netaudit', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' }
 ];
 
 const $ = id => document.getElementById(id);
