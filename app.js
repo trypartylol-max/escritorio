@@ -4,15 +4,21 @@
 const API = 'https://script.google.com/macros/s/AKfycbyljFHpv10NvGR2XKSZTw401TdhNsw_KeL53iIgMKIHxaL5y1ll-J5PwLUepsBu1FkVDQ/exec';
 const PRIV = 'https://script.google.com/macros/s/AKfycbz7uwOF4lhMMvCY0L_ttaWZ09Bi6fUaO7t3C49FxJXe6mVxvvBvZuizQhfC5DKJ-Y6hPw/exec';
 const LS = { key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
-const SECTIONS = ['Apps', 'Forms', 'Dinero'];
+const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms'];
+const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
 const BUILTIN = [
-  { s: 'Apps', n: 'Torre de Control', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
-  { s: 'Apps', n: 'SHAAH local', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
-  { s: 'Forms', n: 'Event Scorecard', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
+  // Diario: lo que se abre casi todos los días
+  { s: 'Diario', n: 'Cocina', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
+  { s: 'Diario', n: 'Coach', i: '🤸', c: '#1b2430', u: 'https://trypartylol-max.github.io/coach/' },
+  { s: 'Diario', n: 'Torre de Control', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
+  // Dinero
   { s: 'Dinero', n: 'Caja', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
   { s: 'Dinero', n: 'Libro Mayor', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' },
-  { s: 'Apps', n: 'Cocina', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
-  { s: 'Apps', n: 'netaudit', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' }
+  // Sistema: casa y desarrollo
+  { s: 'Sistema', n: 'netaudit', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
+  { s: 'Sistema', n: 'SHAAH local', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
+  // Forms
+  { s: 'Forms', n: 'Event Scorecard', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -817,7 +823,7 @@ $('focusBtn').onclick = () => setFocus(true);
 $('focusX').onclick = () => setFocus(false);
 
 /* ---------- apps ---------- */
-function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: 'Apps' }))); }
+function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
 function renderApps() {
   let n = 0;
   const all = allApps();

@@ -114,3 +114,20 @@ test('⌘K entiende "45 super shufersal" y apunta el gasto', async t => {
   assert.ok(g, 'se envió el gasto');
   assert.equal(Number(g.monto), 45);
 });
+
+test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en Diario', async t => {
+  const ctx = await browser.newContext({ viewport: { width: 2560, height: 1300 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  t.after(() => ctx.close());
+  await ctx.addInitScript(() => { localStorage.setItem('esc-key', JSON.stringify('k'));
+    localStorage.setItem('hub-custom-v1', JSON.stringify([{ s: 'Apps', n: 'Mía', u: 'https://example.com/', i: 'M' }])); });
+  const page = await ctx.newPage();
+  await page.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: DATA, agenda: [] }) }));
+  await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.goto(base);
+  await page.waitForSelector('#apps .app');
+  assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'FORMS']);
+  const names = await page.locator('#apps .app .nm').allInnerTexts();
+  assert.deepEqual(names.slice(0, 4), ['Cocina', 'Coach', 'Torre de Control', 'Mía']);
+  assert.ok(names.includes('netaudit') && !names.includes('WiFi Doctor'));
+  if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });
+});
