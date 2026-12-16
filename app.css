@@ -25,6 +25,7 @@ button{font:inherit;color:inherit}
 .app{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;text-decoration:none;color:var(--dim);font-size:14px;text-align:center}
 .app .ic{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;font-size:40px;color:var(--ink);background:linear-gradient(160deg,var(--c,#1a1e25),#0e1014);box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s}
 .app:hover .ic{transform:scale(1.06)}
+.launch{position:fixed;z-index:9999;display:grid;place-items:center;font-size:40px;color:var(--ink);background:linear-gradient(160deg,var(--c,#1a1e25),#0e1014);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:none;transform-origin:center;will-change:transform,opacity}
 .app .kb{position:absolute;top:2px;right:22px;font-size:11px;color:var(--faint)}
 .app .del{position:absolute;top:-6px;right:20px;width:22px;height:22px;border-radius:50%;border:0;background:#2a2f38;color:var(--dim);display:none;cursor:pointer}
 body.editing .app .del{display:block}

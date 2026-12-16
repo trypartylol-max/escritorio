@@ -825,18 +825,55 @@ $('focusX').onclick = () => setFocus(false);
 
 /* ---------- apps ---------- */
 function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
+function shownApps() { const all = allApps(); return SECTIONS.flatMap(sec => all.filter(a => a.s === sec)); }
 function renderApps() {
   let n = 0;
-  const all = allApps();
+  const all = shownApps();
   $('apps').innerHTML = SECTIONS.map(sec => {
     const items = all.filter(a => a.s === sec); if (!items.length) return '';
     return '<div class="dsec">' + sec + '</div><div class="dgrid">' + items.map(a => {
       n++;
-      return '<a class="app" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic" style="--c:' + esc(a.c || '#1a1e25') + '">' + esc(a.i || a.n[0]) + '</span><span class="nm">' + esc(a.n) + '</span>' + (n <= 9 ? '<span class="kb">' + n + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
+      return '<a class="app" data-i="' + (n - 1) + '" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic" style="--c:' + esc(a.c || '#1a1e25') + '">' + esc(a.i || a.n[0]) + '</span><span class="nm">' + esc(a.n) + '</span>' + (n <= 9 ? '<span class="kb">' + n + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
     }).join('') + '</div>';
   }).join('');
   document.querySelectorAll('.app .del').forEach(b => b.onclick = e => { e.preventDefault(); custom.splice(+b.dataset.k, 1); set(LS.apps, custom); renderApps(); });
 }
+
+/* ---------- animación al abrir una app ---------- */
+const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+function openApp(a) { const w = window.open(a.u, '_blank', 'noopener'); if (w === null && document.visibilityState === 'visible' && !window.__escNoFallback) location.href = a.u; }
+function launch(i) {
+  const a = shownApps()[i]; if (!a) return;
+  const ic = document.querySelector('#apps .app[data-i="' + i + '"] .ic');
+  if (!ic || reduceMotion() || !ic.animate || document.querySelector('.launch')) { openApp(a); return; }
+  const r = ic.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  const fx = document.createElement('div');
+  fx.className = 'launch'; fx.setAttribute('aria-hidden', 'true');
+  fx.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;--c:' + (a.c || '#1a1e25');
+  fx.innerHTML = '<span>' + esc(a.i || a.n[0]) + '</span>';
+  document.body.appendChild(fx);
+  const dx = W / 2 - (r.left + r.width / 2), dy = H / 2 - (r.top + r.height / 2);
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 260, easing: ease });
+  fx.firstChild.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.8)' }], { duration: 220, easing: ease, fill: 'forwards' });
+  const grow = fx.animate([
+    { transform: 'translate(0,0) scale(1)', borderRadius: '26px', opacity: 1 },
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (W / r.width) + ',' + (H / r.height) + ')', borderRadius: '0px', opacity: 1 }
+  ], { duration: 360, easing: ease, fill: 'forwards' });
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; openApp(a);
+    const out = fx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 120, fill: 'forwards' });
+    out.onfinish = () => fx.remove(); setTimeout(() => fx.remove(), 900);
+  };
+  grow.onfinish = finish; setTimeout(finish, 600);   // por si la pestaña queda en segundo plano
+}
+$('apps').addEventListener('click', e => {
+  const el = e.target.closest('a.app');
+  if (!el || e.target.closest('.del') || document.body.classList.contains('editing')) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // ⌘-clic: abre en segundo plano, sin animación
+  e.preventDefault(); launch(+el.dataset.i);
+});
 $('fSec').innerHTML = SECTIONS.map(s => '<option>' + s + '</option>').join('');
 $('addApp').onclick = () => { $('appModal').hidden = false; $('fName').focus(); };
 $('fCancel').onclick = () => { $('appModal').hidden = true; };
@@ -880,7 +917,7 @@ function palBuild() {
     { t: 'Recargar datos', s: 'R', run: () => load(true) },
     { t: 'Registrar gasto en el formulario', s: 'G', run: () => $('aMonto').focus() },
     { t: 'Detalle de lo gastado', s: '', run: () => openDrawer('spent') }
-  ].concat(allApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => window.open(a.u, '_blank', 'noopener') })));
+  ].concat(shownApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => openApp(a) })));
   cmds.forEach(c => { if (!nq || norm(c.t).includes(nq)) items.push(c); });
   palItems = items.slice(0, 9); palSel = 0;
   $('palList').innerHTML = palItems.map((x, i) => '<div class="pi' + (i ? '' : ' on') + '" data-i="' + i + '"><span>' + esc(x.t) + '</span><small>' + esc(x.s) + '</small></div>').join('') || '<div class="pi"><small>Escribe un monto y dónde: "45 super shufersal"</small></div>';
@@ -912,7 +949,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'f') setFocus($('focus').hidden);
   else if (k === 'r') load(true);
   else if (k === 'e') { e.preventDefault(); evOpen(); }
-  else if (/^[1-9]$/.test(k)) { const a = allApps()[+k - 1]; if (a) window.open(a.u, '_blank', 'noopener'); }
+  else if (/^[1-9]$/.test(k)) launch(+k - 1);
 });
 
 /* ---------- configuración inicial ---------- */
