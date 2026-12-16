@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-16 — Ajustes de vista
+- Compu con pantalla baja (≤1150 px de alto): íconos del dock más compactos para que entren todas las apps.
+- Celular: el campo «Dónde / qué» ya no muestra el atajo de teclado G.
+
 ## 2026-12-16 — Links de apps vuelven a funcionar en el móvil
 - En el iPhone tocar una app no hacía nada: la app se abría al terminar la animación, y Safari bloquea abrir pestañas fuera del toque (desde el arreglo anterior ya no había plan B que cambiara la pestaña). En pantallas táctiles el enlace ahora se abre al instante, en el mismo toque; el ícono solo hace el gesto de pulsar. En el computador no cambia nada.
 
