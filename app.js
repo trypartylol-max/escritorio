@@ -823,6 +823,9 @@ $('focus').addEventListener('click', ev => {
 $('focusBtn').onclick = () => setFocus(true);
 $('focusX').onclick = () => setFocus(false);
 
+/* en el celular no hay atajo G: placeholder corto */
+try { if (matchMedia('(hover: none)').matches) $('aCom').placeholder = 'Dónde / qué'; } catch (e) {}
+
 /* ---------- apps ---------- */
 function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
 const icon = a => a.img ? '<img src="' + esc(a.img) + '" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.f))" data-f="' + esc(a.i || a.n[0]) + '">' : esc(a.i || a.n[0]);

@@ -199,6 +199,8 @@ body.priv .pv.rv{filter:none}
 }
 @media(max-width:560px){.kpis{gap:10px}.k{padding:16px 18px;gap:10px}.k-bal{grid-column:1/-1}.kv{font-size:30px}.hv{font-size:52px}#aMonto,#aCat{flex:1 1 40%}.card{padding:18px}.mc{padding:14px 16px}}
 /* Monitores grandes */
+/* compu con poca altura: el dock entero cabe sin tanto scroll */
+@media(min-width:761px) and (max-height:1150px){.dgrid{gap:12px}.app{width:120px;gap:6px;font-size:12.5px}.app .ic{width:64px;height:64px;border-radius:18px;font-size:28px}.dsec~.dsec{margin-top:16px;padding-top:14px}.launch{font-size:28px}}
 @media(min-width:1800px){.wrap{zoom:1.2}}
 @media(min-width:2200px){.wrap{zoom:1.38}}
 

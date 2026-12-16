@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-16 — Ajustes de vista
+- Compu con pantalla baja (≤1150 px de alto): íconos del dock más compactos para que entren todas las apps.
+- Celular: el campo «Dónde / qué» ya no muestra el atajo de teclado G.
+
 ## 2026-12-16 — Íconos como en el iPhone
 - Cocina, Coach, netaudit, SHAAH y Torre de Control usan su mismo ícono de pantalla de inicio (copiados a `icons/`). Si una imagen no carga, vuelve el emoji. Caja, Libro Mayor y Event Scorecard no tienen ícono propio y siguen con emoji.
 - Arreglo: al abrir una app, la pestaña del Escritorio ya no navega también a la app.
