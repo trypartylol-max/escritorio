@@ -8,17 +8,17 @@ const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms', 'Otros'];
 const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
 const BUILTIN = [
   // Diario: lo que se abre casi todos los días
-  { s: 'Diario', n: 'Cocina', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
-  { s: 'Diario', n: 'Coach', i: '🤸', c: '#1b2430', u: 'https://trypartylol-max.github.io/coach/' },
+  { s: 'Diario', n: 'Cocina', img: './icons/cocina.png', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
+  { s: 'Diario', n: 'Coach', img: './icons/coach.png', i: '🤸', c: '#1b2430', u: 'https://trypartylol-max.github.io/coach/' },
   // Dinero
   { s: 'Dinero', n: 'Caja', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
   // Sistema: casa y desarrollo
-  { s: 'Sistema', n: 'netaudit', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
-  { s: 'Sistema', n: 'SHAAH local', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
+  { s: 'Sistema', n: 'netaudit', img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
+  { s: 'Sistema', n: 'SHAAH local', img: './icons/shaah.png', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
   // Forms
   { s: 'Forms', n: 'Event Scorecard', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
   // Otros: casi no se usan, quedan al fondo
-  { s: 'Otros', n: 'Torre de Control', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
+  { s: 'Otros', n: 'Torre de Control', img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
   { s: 'Otros', n: 'Libro Mayor', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
 ];
 
@@ -825,6 +825,7 @@ $('focusX').onclick = () => setFocus(false);
 
 /* ---------- apps ---------- */
 function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
+const icon = a => a.img ? '<img src="' + esc(a.img) + '" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.f))" data-f="' + esc(a.i || a.n[0]) + '">' : esc(a.i || a.n[0]);
 function shownApps() { const all = allApps(); return SECTIONS.flatMap(sec => all.filter(a => a.s === sec)); }
 function renderApps() {
   let n = 0;
@@ -833,7 +834,7 @@ function renderApps() {
     const items = all.filter(a => a.s === sec); if (!items.length) return '';
     return '<div class="dsec">' + sec + '</div><div class="dgrid">' + items.map(a => {
       n++;
-      return '<a class="app" data-i="' + (n - 1) + '" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic" style="--c:' + esc(a.c || '#1a1e25') + '">' + esc(a.i || a.n[0]) + '</span><span class="nm">' + esc(a.n) + '</span>' + (n <= 9 ? '<span class="kb">' + n + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
+      return '<a class="app" data-i="' + (n - 1) + '" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic' + (a.img ? ' img' : '') + '" style="--c:' + esc(a.c || '#1a1e25') + '">' + icon(a) + '</span><span class="nm">' + esc(a.n) + '</span>' + (n <= 9 ? '<span class="kb">' + n + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
     }).join('') + '</div>';
   }).join('');
   document.querySelectorAll('.app .del').forEach(b => b.onclick = e => { e.preventDefault(); custom.splice(+b.dataset.k, 1); set(LS.apps, custom); renderApps(); });
@@ -848,9 +849,9 @@ function launch(i) {
   if (!ic || reduceMotion() || !ic.animate || document.querySelector('.launch')) { openApp(a); return; }
   const r = ic.getBoundingClientRect(), W = innerWidth, H = innerHeight;
   const fx = document.createElement('div');
-  fx.className = 'launch'; fx.setAttribute('aria-hidden', 'true');
+  fx.className = 'launch' + (a.img ? ' img' : ''); fx.setAttribute('aria-hidden', 'true');
   fx.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;--c:' + (a.c || '#1a1e25');
-  fx.innerHTML = '<span>' + esc(a.i || a.n[0]) + '</span>';
+  fx.innerHTML = '<span>' + icon(a) + '</span>';
   document.body.appendChild(fx);
   const dx = W / 2 - (r.left + r.width / 2), dy = H / 2 - (r.top + r.height / 2);
   const ease = 'cubic-bezier(.2,.8,.2,1)';

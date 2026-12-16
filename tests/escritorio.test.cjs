@@ -130,6 +130,8 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   assert.deepEqual(names.slice(0, 3), ['Cocina', 'Coach', 'Prueba']);
   assert.deepEqual(names.slice(-2), ['Torre de Control', 'Libro Mayor']);
   assert.ok(names.includes('netaudit') && !names.includes('WiFi Doctor'));
+  assert.equal(await page.locator('#apps .app .ic img').count(), 5, 'cinco apps con ícono propio');
+  await page.waitForFunction(() => [...document.querySelectorAll('#apps .ic img')].every(e => e.complete && e.naturalWidth > 0));
   if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });
 });
 

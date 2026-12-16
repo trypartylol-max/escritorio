@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-16 — Íconos como en el iPhone
+- Cocina, Coach, netaudit, SHAAH y Torre de Control usan su mismo ícono de pantalla de inicio (copiados a `icons/`). Si una imagen no carga, vuelve el emoji. Caja, Libro Mayor y Event Scorecard no tienen ícono propio y siguen con emoji.
+
 ## 2026-12-15 — Coach y apps ordenadas por uso
 - Nueva app Coach (`/coach/`).
 - Secciones por uso: Diario (Cocina, Coach), Dinero (Caja), Sistema (netaudit, SHAAH local), Forms (Event Scorecard), Otros (Torre de Control, Libro Mayor, casi sin uso). Atajos 1–8 siguen ese orden.
