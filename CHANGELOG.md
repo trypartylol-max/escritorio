@@ -2,7 +2,7 @@
 
 ## 2026-12-15 — Coach y apps ordenadas por uso
 - Nueva app Coach (`/coach/`).
-- Secciones por uso: Diario (Cocina, Coach, Torre de Control), Dinero (Caja, Libro Mayor), Sistema (netaudit, SHAAH local), Forms. Atajos 1–8 siguen ese orden.
+- Secciones por uso: Diario (Cocina, Coach), Dinero (Caja), Sistema (netaudit, SHAAH local), Forms (Event Scorecard), Otros (Torre de Control, Libro Mayor, casi sin uso). Atajos 1–8 siguen ese orden.
 - Apps propias guardadas en la sección vieja «Apps» pasan a «Diario».
 
 ## 2026-12-15 — netaudit reemplaza a WiFi Doctor
