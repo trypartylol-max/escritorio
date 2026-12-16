@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-16 — Caja desde el Escritorio
+- Los cajones Gastado, Futuros, Libre, Exceso y Balance terminan con «Ver en Caja ↗», que abre Caja en el mes actual con el filtro que corresponde.
+- Tocar una categoría (en «Gastado» o en «Este mes vs …») abre Caja filtrada en esa categoría.
+
 ## 2026-12-16 — Ajustes de vista
 - Compu con pantalla baja (≤1150 px de alto): íconos del dock más compactos para que entren todas las apps.
 - Celular: el campo «Dónde / qué» ya no muestra el atajo de teclado G.

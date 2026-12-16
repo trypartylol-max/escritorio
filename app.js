@@ -3,6 +3,9 @@
    que solo vive en este dispositivo (localStorage). Este archivo no contiene datos personales. */
 const API = 'https://script.google.com/macros/s/AKfycbyljFHpv10NvGR2XKSZTw401TdhNsw_KeL53iIgMKIHxaL5y1ll-J5PwLUepsBu1FkVDQ/exec';
 const PRIV = 'https://script.google.com/macros/s/AKfycbz7uwOF4lhMMvCY0L_ttaWZ09Bi6fUaO7t3C49FxJXe6mVxvvBvZuizQhfC5DKJ-Y6hPw/exec';
+/* Abrir Caja ya filtrada (mes actual; t = real|fut|all, cat = categoría, q = texto) */
+const cajaUrl = (o = {}) => PRIV + '?p=caja&m=' + (new Date().getMonth() + 1) + Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => '&' + k + '=' + encodeURIComponent(v)).join('');
+const cajaA = (o, label) => '<a class="cj" href="' + cajaUrl(o) + '" target="_blank" rel="noopener" title="Ver sus movimientos en Caja">' + label + '</a>';
 const LS = { key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
 const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms', 'Otros'];
 const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
@@ -338,7 +341,7 @@ function renderCmp(d, C, tn, tf, df) {
   const Dd = C.map(x => ({ n: x.name, d: Math.round(x.now - (x.prevFull || 0)) })).filter(x => Math.abs(x.d) >= 10);
   const ups = Dd.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 5), dns = Dd.filter(x => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 5);
   const mx = Math.max(1, ...Dd.map(x => Math.abs(x.d)));
-  const col = (t, L, cls, clr) => '<div class="mvc"><h3>' + t + '</h3>' + (L.length ? L.map(x => '<div class="mvr"><div class="t"><span>' + esc(x.n) + '</span><b class="' + cls + ' pv">' + (x.d > 0 ? '+' : '−') + money(Math.abs(x.d)) + '</b></div><div class="tb"><i style="width:' + (Math.abs(x.d) / mx * 100) + '%;background:' + clr + '"></i></div></div>').join('') : '<div class="muted">nada</div>') + '</div>';
+  const col = (t, L, cls, clr) => '<div class="mvc"><h3>' + t + '</h3>' + (L.length ? L.map(x => '<div class="mvr"><div class="t"><span>' + cajaA({ t: 'real', cat: x.n }, esc(x.n)) + '</span><b class="' + cls + ' pv">' + (x.d > 0 ? '+' : '−') + money(Math.abs(x.d)) + '</b></div><div class="tb"><i style="width:' + (Math.abs(x.d) / mx * 100) + '%;background:' + clr + '"></i></div></div>').join('') : '<div class="muted">nada</div>') + '</div>';
   $('cmp').innerHTML = '<div class="mv">' + col('Gastas más en', ups, 'up', '#e0796b') + col('Gastas menos en', dns, 'dn', 'var(--in)') + '</div>';
 }
 
@@ -687,11 +690,13 @@ function openDrawer(kind) {
       (R.length ? '<h3 class="dh">Últimos gastos</h3><div class="rec">' + R.map((x, i) => '<div class="rc' + (x.fut ? ' fut' : '') + '"><span>' + esc(cap(x.com)) + '<small>' + esc(names[x.cat] || x.cat || 'sin categoría') + (x.fut ? ' · futuro' : '') + '</small></span><b class="pv">' + money(x.monto) + '</b><button type="button" class="rdel" data-i="' + i + '" aria-label="Borrar ' + esc(x.com) + '">✕</button></div>').join('') + '</div>' : '') +
       '<h3 class="dh">Por categoría</h3>' + B.map(c => {
         const p = c.budget ? c.spent / c.budget : (c.spent ? 2 : 0), col = p > 1 ? 'var(--out)' : p >= .9 ? 'var(--gold)' : 'var(--in)';
-        return '<div class="row2"><span>' + esc(c.name) + '<small>' + (c.budget ? 'budget ' + money(c.budget) : 'sin budget') + (prev[c.name] !== undefined ? ' · ' + esc(d.prevMonth || '') + ' ' + money(prev[c.name]) : '') + '</small></span><span class="pv" style="color:' + (p > 1 ? 'var(--out)' : '') + '">' + money(c.spent) + '</span></div><div class="bar" style="margin:-4px 0 6px"><i style="width:' + Math.min(100, p * 100) + '%;background:' + col + '"></i></div>';
+        return '<div class="row2"><span>' + cajaA({ t: 'real', cat: c.name }, esc(c.name)) + '<small>' + (c.budget ? 'budget ' + money(c.budget) : 'sin budget') + (prev[c.name] !== undefined ? ' · ' + esc(d.prevMonth || '') + ' ' + money(prev[c.name]) : '') + '</small></span><span class="pv" style="color:' + (p > 1 ? 'var(--out)' : '') + '">' + money(c.spent) + '</span></div><div class="bar" style="margin:-4px 0 6px"><i style="width:' + Math.min(100, p * 100) + '%;background:' + col + '"></i></div>';
       }).join('');
     $('drawerBody')._recent = R;
   }
   if (kind === 'bal') h = '<h2>Balance</h2><div class="big pv" style="color:' + (earned - spent < 0 ? 'var(--out)' : 'var(--in)') + '">' + moneyH(earned - spent) + '</div>' + row('Ganado', money(earned)) + row('Gastado', money(spent)) + row('Futuros', money(fut)) + row('Con futuros', money(earned - spent - fut));
+  const CJ = { spent: [{ t: 'real' }, 'Ver todos los gastos en Caja'], fut: [{ t: 'fut' }, 'Ver futuros en Caja'], over: [{ t: 'real' }, 'Ver gastos en Caja'], free: [{ t: 'real' }, 'Ver gastos en Caja'], bal: [{ t: 'all' }, 'Ver movimientos en Caja'] }[kind];
+  if (CJ) h += '<a class="cjfoot" href="' + cajaUrl(CJ[0]) + '" target="_blank" rel="noopener">' + CJ[1] + ' ↗<small>toca un movimiento para corregirlo</small></a>';
   $('drawerBody').innerHTML = h; $('drawer').dataset.kind = kind;
   clearTimeout(drawerCloseT); $('drawer').classList.remove('closing'); $('scrim').classList.remove('closing');
   if ($('drawer').hidden) drawerOpener = document.activeElement;

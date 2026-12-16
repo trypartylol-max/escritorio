@@ -538,3 +538,10 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 #agCard.col .agtog svg{transform:rotate(-90deg)}
 #agCard.col .agtog small{display:inline}
 #agCard.col .day:not(:first-child){display:none}
+
+/* enlaces a Caja */
+a.cj{color:inherit;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.25)}
+a.cj:hover{color:var(--in);border-bottom-color:var(--in)}
+a.cjfoot{display:flex;flex-direction:column;gap:2px;margin-top:18px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);color:var(--in);text-decoration:none;font-weight:600}
+a.cjfoot small{color:var(--faint);font-weight:400;font-size:12px}
+a.cjfoot:hover{background:rgba(79,179,138,.08)}

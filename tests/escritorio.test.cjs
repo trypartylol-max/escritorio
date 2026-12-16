@@ -180,3 +180,24 @@ test('móvil: tocar una app la abre en el mismo toque (el enlace no se frena esp
   assert.ok(page.url().includes('/escritorio/'), 'esta pestaña se queda en el Escritorio');
   assert.deepEqual(errors, []);
 });
+
+test('los cajones enlazan a Caja con el filtro que corresponde', async t => {
+  const { page, errors } = await open(t, { width: 1440, height: 900 });
+  await page.click('.an[data-detail="spent"]');
+  await page.waitForSelector('#drawer:not([hidden]) a.cjfoot');
+  const foot = new URL(await page.getAttribute('#drawer a.cjfoot', 'href'));
+  assert.equal(foot.searchParams.get('p'), 'caja');
+  assert.equal(foot.searchParams.get('t'), 'real');
+  assert.equal(+foot.searchParams.get('m'), new Date().getMonth() + 1);
+  const cat = await page.locator('#drawer a.cj').first();
+  if (await cat.count()) {
+    const u = new URL(await cat.getAttribute('href'));
+    assert.equal(u.searchParams.get('cat'), (await cat.innerText()).trim());
+    assert.equal(await cat.getAttribute('target'), '_blank');
+  }
+  await page.keyboard.press('Escape');
+  await page.click('.an[data-detail="fut"]');
+  await page.waitForSelector('#drawer:not([hidden]) a.cjfoot');
+  assert.equal(new URL(await page.getAttribute('#drawer a.cjfoot', 'href')).searchParams.get('t'), 'fut');
+  assert.deepEqual(errors, []);
+});
