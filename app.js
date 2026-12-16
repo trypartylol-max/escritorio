@@ -875,10 +875,19 @@ function launch(i) {
   };
   grow.onfinish = finish; setTimeout(finish, 600);   // por si la pestaña queda en segundo plano
 }
+// En el móvil (Safari/iPhone) solo se puede abrir otra pestaña dentro del mismo toque: si se espera a que
+// termine la animación, el navegador lo bloquea y no pasa nada. Ahí el enlace se abre solo, al instante,
+// y el ícono solo hace el gesto de pulsar.
+const touchUI = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } };
+function press(i) {
+  const ic = document.querySelector('#apps .app[data-i="' + i + '"] .ic');
+  if (ic && ic.animate && !reduceMotion()) ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
 $('apps').addEventListener('click', e => {
   const el = e.target.closest('a.app');
   if (!el || e.target.closest('.del') || document.body.classList.contains('editing')) return;
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // ⌘-clic: abre en segundo plano, sin animación
+  if (touchUI()) { press(+el.dataset.i); return; }
   e.preventDefault(); launch(+el.dataset.i);
 });
 $('fSec').innerHTML = SECTIONS.map(s => '<option>' + s + '</option>').join('');

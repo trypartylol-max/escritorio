@@ -155,3 +155,28 @@ test('abrir una app: anima el ícono y después abre la URL; con «reducir movim
     assert.deepEqual(errors, []);
   }
 });
+
+test('móvil: tocar una app la abre en el mismo toque (el enlace no se frena esperando la animación)', async t => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'no-preference' });
+  t.after(() => ctx.close());
+  await ctx.addInitScript(() => localStorage.setItem('esc-key', JSON.stringify('k')));
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: DATA, agenda: [] }) }));
+  await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
+  await ctx.route(/trypartylol-max\.github\.io/, r => r.fulfill({ contentType: 'text/html', body: '<p>app</p>' }));
+  await page.goto(base);
+  await page.waitForSelector('#apps .app');
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; };
+    window.addEventListener('click', e => { window.__prevented = e.defaultPrevented; }); });
+  const popup = ctx.waitForEvent('page');
+  await page.locator('#apps .app', { hasText: 'Coach' }).tap();
+  const p = await popup;
+  assert.equal(await page.evaluate(() => window.__prevented), false, 'el toque sigue el enlace nativo');
+  assert.deepEqual(await page.evaluate(() => window.__opened), [], 'no depende de window.open diferido');
+  assert.equal(await page.locator('.launch').count(), 0, 'sin la animación que retrasa la apertura');
+  await p.waitForLoadState();
+  assert.equal(p.url(), 'https://trypartylol-max.github.io/coach/');
+  assert.ok(page.url().includes('/escritorio/'), 'esta pestaña se queda en el Escritorio');
+  assert.deepEqual(errors, []);
+});

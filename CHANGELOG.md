@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-16 — Links de apps vuelven a funcionar en el móvil
+- En el iPhone tocar una app no hacía nada: la app se abría al terminar la animación, y Safari bloquea abrir pestañas fuera del toque (desde el arreglo anterior ya no había plan B que cambiara la pestaña). En pantallas táctiles el enlace ahora se abre al instante, en el mismo toque; el ícono solo hace el gesto de pulsar. En el computador no cambia nada.
+
 ## 2026-12-16 — Íconos como en el iPhone
 - Cocina, Coach, netaudit, SHAAH y Torre de Control usan su mismo ícono de pantalla de inicio (copiados a `icons/`). Si una imagen no carga, vuelve el emoji. Caja, Libro Mayor y Event Scorecard no tienen ícono propio y siguen con emoji.
 - Arreglo: al abrir una app, la pestaña del Escritorio ya no navega también a la app.
