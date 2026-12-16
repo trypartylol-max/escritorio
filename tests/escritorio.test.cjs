@@ -138,7 +138,7 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
 test('abrir una app: anima el ícono y después abre la URL; con «reducir movimiento» abre directo', async t => {
   for (const motion of [true, false]) {
     const { page, errors } = await open(t, { width: 1440, height: 900 }, { motion });
-    await page.evaluate(() => { window.__opened = []; window.__escNoFallback = true; window.open = (u) => { window.__opened.push(u); return {}; }; });
+    await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
     await page.locator('#apps .app', { hasText: 'Coach' }).click();
     if (motion) {
       assert.equal(await page.locator('.launch').count(), 1, 'aparece la animación');
@@ -151,6 +151,7 @@ test('abrir una app: anima el ícono y después abre la URL; con «reducir movim
     await page.keyboard.press('1');
     await page.waitForFunction(() => window.__opened.length === 2);
     assert.equal(await page.evaluate(() => window.__opened[1]), 'https://trypartylol-max.github.io/cocina/', 'el atajo 1 abre la primera del panel');
+    assert.ok(page.url().includes('/escritorio/'), 'esta pestaña se queda en el Escritorio');
     assert.deepEqual(errors, []);
   }
 });

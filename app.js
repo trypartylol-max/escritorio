@@ -842,7 +842,13 @@ function renderApps() {
 
 /* ---------- animación al abrir una app ---------- */
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
-function openApp(a) { const w = window.open(a.u, '_blank', 'noopener'); if (w === null && document.visibilityState === 'visible' && !window.__escNoFallback) location.href = a.u; }
+// Siempre en pestaña nueva; esta se queda en el Escritorio. (Con 'noopener' window.open devuelve null
+// aunque haya abierto, por eso se corta el opener a mano.)
+function openApp(a) {
+  const w = window.open(a.u, '_blank');
+  if (w) { try { w.opener = null; } catch (e) {} return; }
+  const l = document.createElement('a'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove();
+}
 function launch(i) {
   const a = shownApps()[i]; if (!a) return;
   const ic = document.querySelector('#apps .app[data-i="' + i + '"] .ic');
