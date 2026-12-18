@@ -5,7 +5,7 @@ Lanzador personal que une las apps del propietario. Proyecto **independiente**: 
 ## Estructura
 - `index.html` (con CSP estricta: nada de scripts inline), `app.css`, `app.js`, `evento.js`, `sw.js` (service worker propio, red primero), `manifest.webmanifest`, iconos.
 - `vendor/supabase-2.118.0.js`: login de Google (misma sesión que SHAAH y Cocina; mismo origen `trypartylol-max.github.io`).
-- Documentos fijados: lista en `fijados.js` (`window.FIJADOS`), tarjeta debajo de «Próximos días». Un fijado con `live: 'proyectos'` abre el panel en vivo, que lee la tabla `escritorio_proyectos` del Supabase de SHAAH (RLS: solo lectura del dueño; las sesiones de Claude la actualizan por SQL). Los estados no van en este repo: es público.
+- Documentos fijados: lista en `fijados.js` (`window.FIJADOS`), tarjeta debajo de «Próximos días». Un fijado con `live: 'proyectos'` abre el panel en vivo, que lee el proyecto Supabase propio «escritorio» (`lmqibcpbppaxbggpsdjh`): la función de borde `proyectos` valida la sesión de Google de SHAAH (solo el dueño) y devuelve la tabla `public.proyectos` (sin políticas RLS; se escribe por SQL con `public.set_proyecto(...)`). Los estados no van en este repo: es público.
 - Lista de apps: `BUILTIN` en `app.js`. Cada app vive en su propio repo; aquí solo va el enlace.
 
 ## Datos

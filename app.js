@@ -865,7 +865,10 @@ $('pins').addEventListener('click', e => {
   e.preventDefault(); pjOpen(el, pins()[+el.dataset.k]);
 });
 
-/* ---------- estado de proyectos en vivo (Supabase: tabla escritorio_proyectos, solo lectura del dueño) ---------- */
+/* ---------- estado de proyectos en vivo ----------
+   Proyecto Supabase propio «escritorio»: la función de borde `proyectos` valida la sesión de Google de SHAAH
+   (solo el dueño) y devuelve la tabla `proyectos`. Los estados nunca van en este repo (es público). */
+const PJ_FN = 'https://lmqibcpbppaxbggpsdjh.supabase.co/functions/v1/proyectos';
 let PJ = get(LS.proj, null);
 const pjTodo = x => x.te_toca && !/^\s*(nada|—|-)?\s*\.?\s*$/i.test(x.te_toca);
 const agoTxt = ms => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return 'ahora'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas'); const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días'); };
@@ -878,9 +881,10 @@ function pjSummary() {
 async function loadProyectos() {
   const s = await session(); if (!s) return;
   try {
-    const { data, error } = await sb.from('escritorio_proyectos').select('id,orden,nombre,estado,te_toca,hago_yo,updated_at').order('orden');
-    if (error) throw error;
-    PJ = { rows: data || [], at: Date.now() }; set(LS.proj, PJ);
+    const r = await fetch(PJ_FN, { headers: { Authorization: 'Bearer ' + s.access_token } });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || 'error');
+    PJ = { rows: j.rows || [], at: Date.now() }; set(LS.proj, PJ);
     renderPins(); if (!$('pjx').hidden) pjRender();
   } catch (e) {}
 }

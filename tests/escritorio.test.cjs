@@ -224,7 +224,7 @@ const PROYECTOS = [
 ];
 async function withSession(ctx, page) {
   await ctx.addInitScript(() => localStorage.setItem('sb-llpyxktcfubhmthqujpa-auth-token', JSON.stringify({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u', aud: 'authenticated', role: 'authenticated' } })));
-  await page.route(/supabase\.co\/rest\/v1\/escritorio_proyectos/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(PROYECTOS) }));
+  await page.route(/lmqibcpbppaxbggpsdjh\.supabase\.co\/functions\/v1\/proyectos/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, rows: PROYECTOS }) }));
 }
 
 test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel en vivo', async t => {
