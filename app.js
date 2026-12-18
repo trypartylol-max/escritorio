@@ -848,6 +848,15 @@ function renderApps() {
   document.querySelectorAll('.app .del').forEach(b => b.onclick = e => { e.preventDefault(); custom.splice(+b.dataset.k, 1); set(LS.apps, custom); renderApps(); });
 }
 
+/* ---------- documentos fijados (lista en fijados.js) ---------- */
+const pins = () => (Array.isArray(window.FIJADOS) ? window.FIJADOS : []).filter(x => x && x.t && /^https:\/\//.test(x.u || ''));
+const pinHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function renderPins() {
+  const L = pins();
+  $('pinCard').hidden = !L.length;
+  $('pins').innerHTML = L.map(x => '<a class="pin" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span class="av">' + esc(x.i || x.t[0]) + '</span><span class="pt"><span class="n">' + esc(x.t) + '</span><span class="v">' + esc(x.d || pinHost(x.u)) + '</span></span><span class="go" aria-hidden="true">↗</span></a>').join('');
+}
+
 /* ---------- animación al abrir una app ---------- */
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 // Siempre en pestaña nueva; esta se queda en el Escritorio. (Con 'noopener' window.open devuelve null
@@ -941,7 +950,7 @@ function palBuild() {
     { t: 'Recargar datos', s: 'R', run: () => load(true) },
     { t: 'Registrar gasto en el formulario', s: 'G', run: () => $('aMonto').focus() },
     { t: 'Detalle de lo gastado', s: '', run: () => openDrawer('spent') }
-  ].concat(shownApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => openApp(a) })));
+  ].concat(pins().map(x => ({ t: 'Abrir ' + x.t, s: 'fijado', run: () => openApp({ u: x.u }) })), shownApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => openApp(a) })));
   cmds.forEach(c => { if (!nq || norm(c.t).includes(nq)) items.push(c); });
   palItems = items.slice(0, 9); palSel = 0;
   $('palList').innerHTML = palItems.map((x, i) => '<div class="pi' + (i ? '' : ' on') + '" data-i="' + i + '"><span>' + esc(x.t) + '</span><small>' + esc(x.s) + '</small></div>').join('') || '<div class="pi"><small>Escribe un monto y dónde: "45 super shufersal"</small></div>';
@@ -993,7 +1002,7 @@ $('setupForm').onsubmit = async e => {
 };
 
 /* ---------- arranque ---------- */
-renderApps();
+renderApps(); renderPins();
 const cached = get(LS.cache, null);
 if (cached && cached.data) { render(cached.data); renderAgenda(cached.agenda); setStatus(false, cached.at); $('status').textContent = 'actualizando…'; }
 load(false).then(flushQueue);

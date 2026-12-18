@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-18 — Documentos fijados
+- Nueva tarjeta «Fijados» debajo de «Próximos días»: enlaces a documentos que el propietario fija. La lista vive en `fijados.js` (título, enlace, ícono, nota). Primer documento: «Tus proyectos en Claude Duet».
+- ⌘K también abre los documentos fijados («Abrir …»).
+
 ## 2026-12-16 — Caja desde el Escritorio
 - Los cajones Gastado, Futuros, Libre, Exceso y Balance terminan con «Ver en Caja ↗», que abre Caja en el mes actual con el filtro que corresponde.
 - Tocar una categoría (en «Gastado» o en «Este mes vs …») abre Caja filtrada en esa categoría.

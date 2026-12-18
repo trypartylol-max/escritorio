@@ -201,3 +201,17 @@ test('los cajones enlazan a Caja con el filtro que corresponde', async t => {
   assert.equal(new URL(await page.getAttribute('#drawer a.cjfoot', 'href')).searchParams.get('t'), 'fut');
   assert.deepEqual(errors, []);
 });
+
+test('documentos fijados: la tarjeta lista los de fijados.js y ⌘K los abre', async t => {
+  const { page, errors } = await open(t);
+  await page.waitForSelector('#pinCard:not([hidden]) .pin');
+  const pins = await page.$$eval('#pins .pin', els => els.map(e => ({ t: e.querySelector('.n').textContent, u: e.getAttribute('href'), target: e.target })));
+  assert.ok(pins.length >= 1);
+  assert.equal(pins[0].t, 'Tus proyectos en Claude Duet');
+  assert.match(pins[0].u, /^https:\/\/claude\.ai\/code\/artifact\//);
+  assert.equal(pins[0].target, '_blank');
+  await page.keyboard.press('Control+k');
+  await page.fill('#palIn', 'proyectos');
+  assert.match(await page.locator('.pi.on').innerText(), /Abrir Tus proyectos en Claude Duet/);
+  assert.deepEqual(errors, []);
+});
