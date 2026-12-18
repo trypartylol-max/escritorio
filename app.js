@@ -6,7 +6,7 @@ const PRIV = 'https://script.google.com/macros/s/AKfycbz7uwOF4lhMMvCY0L_ttaWZ09B
 /* Abrir Caja ya filtrada (mes actual; t = real|fut|all, cat = categoría, q = texto) */
 const cajaUrl = (o = {}) => PRIV + '?p=caja&m=' + (new Date().getMonth() + 1) + Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => '&' + k + '=' + encodeURIComponent(v)).join('');
 const cajaA = (o, label) => '<a class="cj" href="' + cajaUrl(o) + '" target="_blank" rel="noopener" title="Ver sus movimientos en Caja">' + label + '</a>';
-const LS = { key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
+const LS = { proj: 'esc-proj-v1', key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
 const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms', 'Otros'];
 const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
 const BUILTIN = [
@@ -449,7 +449,7 @@ function setStatus(ok, at) {
 let loading = false;
 async function load(force) {
   if (!(await cred())) { showSetup(); return; }
-  loadShaah();
+  loadShaah(); loadProyectos();
   if (loading) return;
   loading = true;
   try {
@@ -697,6 +697,9 @@ function openDrawer(kind) {
   if (kind === 'bal') h = '<h2>Balance</h2><div class="big pv" style="color:' + (earned - spent < 0 ? 'var(--out)' : 'var(--in)') + '">' + moneyH(earned - spent) + '</div>' + row('Ganado', money(earned)) + row('Gastado', money(spent)) + row('Futuros', money(fut)) + row('Con futuros', money(earned - spent - fut));
   const CJ = { spent: [{ t: 'real' }, 'Ver todos los gastos en Caja'], fut: [{ t: 'fut' }, 'Ver futuros en Caja'], over: [{ t: 'real' }, 'Ver gastos en Caja'], free: [{ t: 'real' }, 'Ver gastos en Caja'], bal: [{ t: 'all' }, 'Ver movimientos en Caja'] }[kind];
   if (CJ) h += '<a class="cjfoot" href="' + cajaUrl(CJ[0]) + '" target="_blank" rel="noopener">' + CJ[1] + ' ↗<small>toca un movimiento para corregirlo</small></a>';
+  showDrawer(h, kind);
+}
+function showDrawer(h, kind) {
   $('drawerBody').innerHTML = h; $('drawer').dataset.kind = kind;
   clearTimeout(drawerCloseT); $('drawer').classList.remove('closing'); $('scrim').classList.remove('closing');
   if ($('drawer').hidden) drawerOpener = document.activeElement;
@@ -854,8 +857,64 @@ const pinHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); }
 function renderPins() {
   const L = pins();
   $('pinCard').hidden = !L.length;
-  $('pins').innerHTML = L.map(x => '<a class="pin" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span class="av">' + esc(x.i || x.t[0]) + '</span><span class="pt"><span class="n">' + esc(x.t) + '</span><span class="v">' + esc(x.d || pinHost(x.u)) + '</span></span><span class="go" aria-hidden="true">↗</span></a>').join('');
+  $('pins').innerHTML = L.map((x, k) => '<a class="pin' + (x.live ? ' live' : '') + '" data-k="' + k + '" href="' + esc(x.u) + '" target="_blank" rel="noopener"' + '><span class="av">' + esc(x.i || x.t[0]) + '</span><span class="pt"><span class="n">' + esc(x.t) + '</span><span class="v">' + (x.live ? '<i class="ldot"></i>' + esc(pjSummary() || 'Estado en vivo') : esc(x.d || pinHost(x.u))) + '</span></span><span class="go" aria-hidden="true">↗</span></a>').join('');
 }
+/* Un fijado con «live» abre su panel en vivo al tocarlo (⌘-clic sigue abriendo el documento). */
+$('pins').addEventListener('click', e => {
+  const el = e.target.closest('.pin.live'); if (!el || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault(); pjOpen(el, pins()[+el.dataset.k]);
+});
+
+/* ---------- estado de proyectos en vivo (Supabase: tabla escritorio_proyectos, solo lectura del dueño) ---------- */
+let PJ = get(LS.proj, null);
+const pjTodo = x => x.te_toca && !/^\s*(nada|—|-)?\s*\.?\s*$/i.test(x.te_toca);
+const agoTxt = ms => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return 'ahora'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas'); const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días'); };
+const pjLast = () => PJ && PJ.rows.length ? Math.max(...PJ.rows.map(x => Date.parse(x.updated_at) || 0)) : 0;
+function pjSummary() {
+  if (!PJ || !PJ.rows.length) return '';
+  const n = PJ.rows.filter(pjTodo).length;
+  return (n ? n + (n === 1 ? ' te toca' : ' te tocan') : 'Nada te toca') + ' · ' + agoTxt(pjLast());
+}
+async function loadProyectos() {
+  const s = await session(); if (!s) return;
+  try {
+    const { data, error } = await sb.from('escritorio_proyectos').select('id,orden,nombre,estado,te_toca,hago_yo,updated_at').order('orden');
+    if (error) throw error;
+    PJ = { rows: data || [], at: Date.now() }; set(LS.proj, PJ);
+    renderPins(); if (!$('pjx').hidden) pjRender();
+  } catch (e) {}
+}
+function pjRender() {
+  const R = (PJ && PJ.rows) || [];
+  const n = R.filter(pjTodo).length;
+  $('pjxN').hidden = !n; $('pjxN').textContent = n + (n === 1 ? ' te toca' : ' te tocan');
+  $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
+  $('pjxList').innerHTML = R.length ? R.map((x, i) => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + esc(x.nombre) + '</b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>').join('')
+    : '<p class="muted">' + (sb ? 'Entra con Google en este dispositivo para ver el estado en vivo.' : 'No pude cargar el estado.') + '</p>';
+}
+let pjFrom = null;
+function pjOpen(fromEl, x) {
+  pjFrom = fromEl || null;
+  $('pjxDoc').href = (x && x.u) || '#'; $('pjxDoc').hidden = !(x && x.u);
+  pjRender(); $('pjx').hidden = false;
+  const box = $('pjxBox');
+  if (fromEl && box.animate && !reduceMotion()) {
+    const a = fromEl.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    $('pjx').animate([{ backgroundColor: 'rgba(5,6,8,0)' }, { backgroundColor: 'rgba(5,6,8,.6)' }], { duration: 320 });
+  }
+  $('pjxX').focus({ preventScroll: true });
+  loadProyectos();
+}
+function pjClose() {
+  if ($('pjx').hidden) return;
+  $('pjx').hidden = true;
+  if (pjFrom && document.contains(pjFrom)) pjFrom.focus({ preventScroll: true });
+  pjFrom = null;
+}
+$('pjxX').onclick = pjClose;
+$('pjx').addEventListener('click', e => { if (e.target === $('pjx')) pjClose(); });
+setInterval(() => { if (!document.hidden) loadProyectos(); }, 2 * 60 * 1000);
 
 /* ---------- animación al abrir una app ---------- */
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
@@ -950,7 +1009,7 @@ function palBuild() {
     { t: 'Recargar datos', s: 'R', run: () => load(true) },
     { t: 'Registrar gasto en el formulario', s: 'G', run: () => $('aMonto').focus() },
     { t: 'Detalle de lo gastado', s: '', run: () => openDrawer('spent') }
-  ].concat(pins().map(x => ({ t: 'Abrir ' + x.t, s: 'fijado', run: () => openApp({ u: x.u }) })), shownApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => openApp(a) })));
+  ].concat(pins().map(x => ({ t: 'Abrir ' + x.t, s: x.live ? 'en vivo' : 'fijado', run: () => x.live ? pjOpen(null, x) : openApp({ u: x.u }) })), shownApps().map(a => ({ t: 'Abrir ' + a.n, s: 'app', run: () => openApp(a) })));
   cmds.forEach(c => { if (!nq || norm(c.t).includes(nq)) items.push(c); });
   palItems = items.slice(0, 9); palSel = 0;
   $('palList').innerHTML = palItems.map((x, i) => '<div class="pi' + (i ? '' : ' on') + '" data-i="' + i + '"><span>' + esc(x.t) + '</span><small>' + esc(x.s) + '</small></div>').join('') || '<div class="pi"><small>Escribe un monto y dónde: "45 super shufersal"</small></div>';
@@ -973,7 +1032,7 @@ $('pal').addEventListener('click', e => { if (e.target === $('pal')) palClose();
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('pal').hidden ? palOpen() : palClose(); return; }
   if (!$('focus').hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); fGo(fIdx() + (e.key === 'ArrowRight' ? 1 : -1)); return; }
-  if (e.key === 'Escape') { evClose(); palClose(); closeDrawer(); setFocus(false); $('appModal').hidden = true; return; }
+  if (e.key === 'Escape') { pjClose(); evClose(); palClose(); closeDrawer(); setFocus(false); $('appModal').hidden = true; return; }
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();

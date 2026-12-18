@@ -560,3 +560,37 @@ a.cjfoot:hover{background:rgba(79,179,138,.08)}
 .pin .v{font-size:12px;color:#7d8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pin .go{color:var(--faint);font-size:14px;transition:color .15s}
 .pin:hover .go{color:var(--ink)}
+
+/* Fijado en vivo: «Tus proyectos en Claude Duet» */
+.ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--in);margin-right:6px;transform:translateY(-1px);box-shadow:0 0 0 3px rgba(79,179,138,.15)}
+.pjx{position:fixed;inset:0;z-index:32;background:rgba(5,6,8,.6);display:grid;place-items:center;padding:24px}
+.pjx-box{position:relative;width:min(clamp(860px,52vw,1320px),100%);max-height:min(82vh,900px);overflow-y:auto;background:var(--card);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.55);padding:22px 24px 14px;transform-origin:top left}
+.pjx-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pjx-hd h2{margin:0;font-size:clamp(20px,1vw,24px);font-weight:600;letter-spacing:-.01em}
+.pjx-at{font-size:13px;color:var(--dim)}
+.pjx-doc{margin-left:auto;font-size:13px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.pjx-doc:hover{color:var(--ink)}
+.pjx-x{flex:none}
+.pjx-cols,.pjr summary{display:grid;grid-template-columns:minmax(120px,.8fr) 1.3fr 1.3fr;gap:16px;align-items:baseline}
+.pjx-cols{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:0 10px 8px}
+.pjx-cols span:nth-child(2){color:#c98478}
+.pjr{border-top:1px solid var(--line)}
+.pjr summary{list-style:none;cursor:pointer;padding:12px 10px;border-radius:12px;font-size:clamp(14px,.75vw,17px);transition:background .15s}
+.pjr summary::-webkit-details-marker{display:none}
+.pjr summary:hover{background:rgba(255,255,255,.03)}
+.pjr summary b{font-weight:600;font-size:clamp(15px,.8vw,18px)}
+.pjr .tt{color:#f0b3a8}
+.pjr .hy{color:var(--ink2)}
+.pjr.free .tt{color:#8fd3b4}
+.pjr p{margin:0 10px 14px;padding:12px 14px;border-radius:var(--r-sm);background:var(--card2);color:var(--ink2);font-size:clamp(14px,.72vw,16px);line-height:1.5}
+@media(max-width:700px){
+  .pjx{padding:0;place-items:end stretch}
+  .pjx-box{width:100%;max-height:88vh;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:18px 16px calc(12px + env(safe-area-inset-bottom))}
+  .pjx-cols{display:none}
+  .pjr summary{grid-template-columns:1fr;gap:3px}
+  .pjr .tt::before{content:'Te toca: ';color:var(--faint)}
+  .pjr .hy::before{content:'Hago yo: ';color:var(--faint)}
+  .pjx-hd{padding-right:44px;row-gap:8px}
+  .pjx-doc{margin-left:0}
+  .pjx-x{position:absolute;top:14px;right:12px}
+}

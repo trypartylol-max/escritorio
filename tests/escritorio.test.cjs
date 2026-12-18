@@ -50,6 +50,7 @@ async function open(t, viewport = { width: 2560, height: 1300 }, opts = {}) {
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: DATA, agenda: [] }) });
   });
   await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
+  if (opts.setup) await opts.setup(ctx, page);
   await page.goto(base);
   await page.waitForSelector('.ann .an');
   return { page, errors, posts };
@@ -214,4 +215,38 @@ test('documentos fijados: la tarjeta lista los de fijados.js y ⌘K los abre', a
   await page.fill('#palIn', 'proyectos');
   assert.match(await page.locator('.pi.on').innerText(), /Abrir Tus proyectos en Claude Duet/);
   assert.deepEqual(errors, []);
+});
+
+// Sesión de Google simulada (la misma que deja SHAAH) y la tabla de proyectos simulada.
+const PROYECTOS = [
+  { id: 'shaah', orden: 1, nombre: 'SHAAH', estado: 'Solo falta el dominio.', te_toca: 'Comprar el dominio', hago_yo: 'Conectarlo y publicar', updated_at: new Date(Date.now() - 5 * 60000).toISOString() },
+  { id: 'escritorio', orden: 2, nombre: 'Escritorio', estado: 'Al día.', te_toca: 'Nada', hago_yo: 'Cambios cuando los pidas', updated_at: new Date(Date.now() - 60 * 60000).toISOString() }
+];
+async function withSession(ctx, page) {
+  await ctx.addInitScript(() => localStorage.setItem('sb-llpyxktcfubhmthqujpa-auth-token', JSON.stringify({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u', aud: 'authenticated', role: 'authenticated' } })));
+  await page.route(/supabase\.co\/rest\/v1\/escritorio_proyectos/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(PROYECTOS) }));
+}
+
+test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel en vivo', async t => {
+  for (const vp of [{ width: 2560, height: 1300 }, { width: 390, height: 844 }]) {
+    const { page, errors } = await open(t, vp, { setup: withSession });
+    await page.waitForFunction(() => /1 te toca/.test(document.querySelector('.pin.live .v')?.textContent || ''));
+    await page.click('.pin.live');
+    await page.waitForSelector('#pjx:not([hidden]) .pjr');
+    const rows = await page.$$eval('.pjr summary b', els => els.map(e => e.textContent));
+    assert.deepEqual(rows, ['SHAAH', 'Escritorio']);
+    assert.match(await page.locator('#pjxN').innerText(), /1 te toca/);
+    assert.match(await page.getAttribute('#pjxDoc', 'href'), /^https:\/\/claude\.ai\//);
+    const box = await page.locator('#pjxBox').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= vp.width + 1, 'el panel cabe en la pantalla');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#pjx').isHidden(), true);
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('sin sesión de Google el panel lo dice en vez de quedar vacío', async t => {
+  const { page } = await open(t);
+  await page.click('.pin.live');
+  assert.match(await page.locator('#pjxList').innerText(), /Entra con Google/);
 });

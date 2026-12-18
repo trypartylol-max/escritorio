@@ -3,6 +3,7 @@
 ## 2026-12-18 — Documentos fijados
 - Nueva tarjeta «Fijados» debajo de «Próximos días»: enlaces a documentos que el propietario fija. La lista vive en `fijados.js` (título, enlace, ícono, nota). Primer documento: «Tus proyectos en Claude Duet».
 - ⌘K también abre los documentos fijados («Abrir …»).
+- «Tus proyectos en Claude Duet» es un panel en vivo: el fijado muestra cuántas cosas te tocan y, al tocarlo, se abre el panel con cada proyecto (te toca / hago yo; tocar uno muestra su estado). Lee la tabla `escritorio_proyectos` de Supabase con tu sesión de Google (solo lectura, solo el dueño) y se refresca al abrirlo, al volver a la pestaña y cada 2 min. El documento sigue en «Documento ↗».
 
 ## 2026-12-16 — Caja desde el Escritorio
 - Los cajones Gastado, Futuros, Libre, Exceso y Balance terminan con «Ver en Caja ↗», que abre Caja en el mes actual con el filtro que corresponde.
