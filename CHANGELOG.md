@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — El detalle va aparte
+- Al abrir «Ver detalle», lo de arriba (Te quedan, por día, Ganado, Gastado y su barra) queda igual. Debajo aparece otra barra, la del budget del mes, que no repite esos valores: % usado, ritmo, futuros, libre y budget, más el balance.
+
 ## 2026-12-25 — Ganado y Gastado en el resumen
 - El budget resumido muestra también «Ganado» encima de «Gastado», con una sola barra entre los dos (rojo = gastado, verde = lo que queda de lo ganado, rayado = gastado de más), a la derecha de «Te quedan». Tocar cada uno abre su detalle.
 - «por día» pasa debajo de «Te quedan».
