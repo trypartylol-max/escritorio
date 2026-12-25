@@ -83,6 +83,25 @@ test('budget resumido: dos cifras; al tocar se abre el detalle y se recuerda; el
   }
 });
 
+test('resumen: Ganado y Gastado se ven sin abrir el detalle y cada uno abre el suyo', async t => {
+  for (const [w, h] of [[2560, 1300], [390, 844]]) {
+    const { page, errors } = await open(t, { width: w, height: h });
+    assert.equal(await page.locator('#moIO').isVisible(), false, 'con el detalle abierto no se repiten');
+    await page.click('#moMore');
+    for (const [id, n, k] of [['ioEarn', 3546, 'earn'], ['ioSpent', 4076, 'spent']]) {
+      await page.waitForFunction(([i, v]) => Number(document.getElementById(i).textContent.replace(/\D/g, '')) === v, [id, n]);
+      await page.click('#' + id);
+      await page.waitForSelector('#drawer:not([hidden])');
+      assert.equal(await page.evaluate(() => document.getElementById('drawer').dataset.kind), k);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.getElementById('drawer').hidden);
+    }
+    const [io, more] = await page.evaluate(() => ['moIO', 'moMore'].map(i => document.getElementById(i).getBoundingClientRect().top));
+    assert.ok(io < more, 'va antes de «Ver detalle»');
+    assert.deepEqual(errors, []);
+  }
+});
+
 test('las etiquetas de la barra no se pisan', async t => {
   const { page } = await open(t, { width: 1440, height: 900 });
   const boxes = await page.$$eval('.ann', rows => rows.map(r => [...r.querySelectorAll('.an')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })));

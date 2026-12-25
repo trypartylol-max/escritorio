@@ -607,6 +607,16 @@ a.cjfoot:hover{background:rgba(79,179,138,.08)}
 .money.mini{grid-template-columns:minmax(0,1fr)}
 .money.mini :is(.mo-bar,.pills,.hvf,.mo-bal){display:none}
 .money.mini .mo-main{padding-bottom:16px}
+/* Ganado y Gastado del mes, solo en el resumen: con el detalle abierto ya salen en la barra. */
+.mo-io{display:grid;grid-template-columns:1fr 1fr;padding:0!important;border-top:1px solid rgba(255,255,255,.05)}
+.money:not(.mini) .mo-io{display:none}
+.mo-io button{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;min-height:44px;padding:12px 22px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mo-io button+button{border-left:1px solid rgba(255,255,255,.05)}
+.mo-io button:hover{background:rgba(255,255,255,.02)}.mo-io button:focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:-3px;border-radius:12px}
+.mo-io small{font-size:13px;color:#8f9aa3}
+.mo-io b{font-size:clamp(20px,1.3vw,26px);font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mo-io .in{color:var(--c-earn)}.mo-io .out{color:var(--c-spent)}
+@media(max-width:560px){.mo-io button{padding:10px 18px}}
 
 /* Orden de la página: gasto justo bajo el budget y Metas pegada a él. En la compu, la columna derecha (agenda, fijados,
    SHAAH y vouchers) fluye sola, sin huecos; en el celular la agenda va antes de Metas y el resto después. */

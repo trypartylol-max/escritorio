@@ -91,6 +91,7 @@ function render(d) {
   const left = budget - spent, p = budget ? spent / budget : 0, m = day / dim;
 
   countTo($('left'), left);
+  countTo($('ioEarn'), earned); countTo($('ioSpent'), spent);
   $('left').style.color = left < 0 ? 'var(--c-spent)' : '';
   // Ritmo hoy: todo el budget (renta incluida) repartido por días: budget ÷ días del mes × días pasados.
   const paceAmt = budget * m, ahead = spent > paceAmt * 1.05;
@@ -736,7 +737,7 @@ $('drawerBody').addEventListener('click', async ev => {
   b.disabled = true; b.textContent = '…';
   await borrarGasto(x);
 });
-/* Budget resumido: «Te quedan» y «por día»; el resto se despliega al tocar (se recuerda en este dispositivo). */
+/* Budget resumido: «Te quedan», «por día», «Ganado» y «Gastado»; el resto se despliega al tocar (se recuerda en este dispositivo). */
 function setBudgetOpen(open) {
   $('money').classList.toggle('mini', !open);
   $('moMore').setAttribute('aria-expanded', String(open));
