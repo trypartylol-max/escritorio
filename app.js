@@ -14,15 +14,15 @@ const BUILTIN = [
   { s: 'Diario', n: 'Cocina', img: './icons/cocina.png', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
   { s: 'Diario', n: 'Coach', img: './icons/coach.png', i: '🤸', c: '#1b2430', u: 'https://trypartylol-max.github.io/coach/' },
   // Dinero
-  { s: 'Dinero', n: 'Caja', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
+  { s: 'Dinero', n: 'Caja', img: './icons/caja.png', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
   // Sistema: casa y desarrollo
   { s: 'Sistema', n: 'netaudit', img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
   { s: 'Sistema', n: 'SHAAH local', img: './icons/shaah.png', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
   // Forms
-  { s: 'Forms', n: 'Event Scorecard', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
+  { s: 'Forms', n: 'Event Scorecard', img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
   // Otros: casi no se usan, quedan al fondo
   { s: 'Otros', n: 'Torre de Control', img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
-  { s: 'Otros', n: 'Libro Mayor', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
+  { s: 'Otros', n: 'Libro Mayor', img: './icons/libro.png', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
 ];
 
 const $ = id => document.getElementById(id);
