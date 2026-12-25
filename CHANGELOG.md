@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — Iconos nuevos
+- Cada app tiene un color de fondo y un dibujo propio, fáciles de distinguir entre sí. Escritorio: azul con cuadrícula. Caja, Event Scorecard y Libro Mayor dejan el emoji. SHAAH no cambia.
+
 ## 2026-12-25 — Budget resumido y gasto a mano
 - El budget muestra «Te quedan» y «por día»; lo demás (barra, futuros, balance) se abre con «Ver detalle», que se recuerda en cada dispositivo.
 - El formulario de gasto va justo debajo del budget, también en el celular; en la compu eso llena el hueco que quedaba.
