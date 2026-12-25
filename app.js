@@ -97,6 +97,9 @@ function render(d) {
   $('pct').textContent = Math.round(p * 100) + '% usado';
   $('pct').className = 'pill pv ' + (p >= 1 ? 'bad' : ahead ? 'warn' : 'ok');
   $('daysPill').textContent = (dim - day) + (dim - day === 1 ? ' día' : ' días');
+  // Por día: lo que queda repartido entre los días que faltan (el último día cuenta como uno).
+  $('dayBox').hidden = left <= 0;
+  if (left > 0) countTo($('perDay'), Math.floor(left / Math.max(1, dim - day)));
   $('futBox').hidden = !fut;
   if (fut) { countTo($('leftFut'), left - fut); $('leftFut').style.color = left - fut < 0 ? 'var(--c-spent)' : ''; $('futAmt').innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="fc-t"><b>−' + money(fut) + '</b><small>agendados</small></span>'; }
 
@@ -733,7 +736,19 @@ $('drawerBody').addEventListener('click', async ev => {
   b.disabled = true; b.textContent = '…';
   await borrarGasto(x);
 });
-document.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.detail)));
+/* Budget resumido: «Te quedan» y «por día»; el resto se despliega al tocar (se recuerda en este dispositivo). */
+function setBudgetOpen(open) {
+  $('money').classList.toggle('mini', !open);
+  $('moMore').setAttribute('aria-expanded', String(open));
+  $('moMore').firstElementChild.textContent = open ? 'Ver menos' : 'Ver detalle';
+  if (open) layoutAnn();
+}
+$('moMore').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
+setBudgetOpen(!!get('esc-budget-abierto', false));
+document.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => {
+  if (b.classList.contains('mo-main') && $('money').classList.contains('mini')) return $('moMore').click();
+  openDrawer(b.dataset.detail);
+}));
 document.querySelector('.mo-bal').addEventListener('click', e => e.stopPropagation());
 $('drawerX').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
 

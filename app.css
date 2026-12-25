@@ -594,3 +594,33 @@ a.cjfoot:hover{background:rgba(79,179,138,.08)}
   .pjx-doc{margin-left:0}
   .pjx-x{position:absolute;top:14px;right:12px}
 }
+
+/* ===== Budget resumido (2026-12-25): dos cifras a la vista; el resto al tocar ===== */
+.hday{display:flex;flex-direction:column;gap:4px;padding-left:22px;border-left:1px solid rgba(255,255,255,.08)}
+.hday b{font-size:clamp(24px,1.6vw,32px);font-weight:400;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--c-earn)}
+.hday small{font-size:13px;color:#8f9aa3}
+.money .hvrow{flex-wrap:wrap;row-gap:12px}
+.mo-more{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 22px!important;border:0;border-top:1px solid rgba(255,255,255,.05);background:none;color:#9aa3ad;font-size:13px;cursor:pointer}
+.mo-more:hover{color:var(--ink)}.mo-more:focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:-3px;border-radius:12px}
+.mo-more svg{transition:transform .2s}.mo-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.money{grid-template-areas:none!important}.money>.mo-main,.money>.mo-bar{grid-area:auto}.money>.mo-more{order:3}
+.money.mini{grid-template-columns:minmax(0,1fr)}
+.money.mini :is(.mo-bar,.pills,.hvf,.mo-bal){display:none}
+.money.mini .mo-main{padding-bottom:16px}
+
+/* Orden de la página: gasto justo bajo el budget y Metas pegada a él. En la compu, la columna derecha (agenda, fijados,
+   SHAAH y vouchers) fluye sola, sin huecos; en el celular la agenda va antes de Metas y el resto después. */
+.toprow,.lower{display:contents}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px;align-items:start}
+.wrap>*,.toprow>*,.tcol>*,.lower>*{min-width:0;grid-column:1}
+.hd{order:0}.toprow .money{order:1;margin:0 0 14px}.addbar{order:2}.quick{order:3}.alerts{order:4}.lower>.col{order:6}
+@media(max-width:1100px){.toprow .tcol{display:contents}.toprow .tcol>.card,.toprow .tcol>#agCard{order:5;margin:0 0 14px}#colR{order:7;margin-top:14px}}
+@media(min-width:1101px){
+  .wrap{grid-template-columns:minmax(0,2fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto auto auto 1fr}
+  .hd{grid-column:1/-1;grid-row:1}
+  .toprow .money{grid-row:2}.addbar{grid-row:3}.quick{grid-row:4}.alerts{grid-row:5}.lower>.col{grid-row:6}
+  .toprow .tcol{grid-column:2;grid-row:2/8}
+}
+
+/* Táctil: el ojo de ocultar tiene su propio sitio y ya no tapa el porcentaje. */
+@media(hover:none){.mc .t{padding-right:36px}.mc:hover .pc{opacity:1}.mc.hid:hover .pc{opacity:0}.mc-eye{width:44px;height:44px;top:4px;right:4px;background:none}}
