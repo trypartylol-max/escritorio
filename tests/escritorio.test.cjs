@@ -98,6 +98,10 @@ test('resumen: Ganado y Gastado se ven sin abrir el detalle y cada uno abre el s
     }
     const [io, more] = await page.evaluate(() => ['moIO', 'moMore'].map(i => document.getElementById(i).getBoundingClientRect().top));
     assert.ok(io < more, 'va antes de «Ver detalle»');
+    const r = await page.evaluate(() => Object.fromEntries(['left', 'perDay', 'ioEarn', 'ioSpent'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [i, [b.left, b.right, b.top, b.bottom]]; })));
+    assert.ok(r.perDay[2] >= r.left[3] - 1, '«por día» debajo de «Te quedan»');
+    assert.ok(r.ioSpent[2] >= r.ioEarn[3], 'Ganado encima de Gastado');
+    assert.ok(r.ioEarn[0] > r.left[1], 'a la derecha, sin pisarse');
     assert.deepEqual(errors, []);
   }
 });
