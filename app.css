@@ -419,17 +419,11 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .mb-earn::before{display:none}
 .mb-earn{top:-8px;bottom:-8px}
 .mb-end{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(233,237,242,.55)}
-.mo-bal{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;color:#8f9aa3;border-top:1px solid rgba(255,255,255,.06);padding-top:12px;cursor:pointer}
-.mo-bal b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
-.mo-bal small{font-size:12px;color:#7f8892}
-.mo-bal:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media(max-width:1600px){.money{grid-template-columns:1fr;grid-template-areas:"main" "bar"}.mo-bar{border:0;border-top:1px solid rgba(255,255,255,.05);padding:14px 28px 10px}}
 @media(max-width:560px){.mo-bar{padding:10px 16px 6px}.an b{font-size:15px}.an small{font-size:10px}.an em{display:none}}
 @media(min-width:561px) and (max-width:1600px){
   .mo-main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "hv bal";align-items:end;column-gap:28px}
   .mo-main .k-top{grid-area:top}.mo-main .hvrow{grid-area:hv}
-  .mo-bal{grid-area:bal;flex-direction:column;align-items:flex-end;gap:2px;border-top:0;padding:0 0 4px 28px;border-left:1px solid rgba(255,255,255,.06)}
-  .mo-bal b{font-size:28px;font-weight:300;letter-spacing:-.03em}
 }
 
 /* fila superior: budget + barra (más compacto) junto a Próximos días */
@@ -442,7 +436,6 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .mo-main{gap:12px}
 .mo-bar{padding:12px 28px 8px 24px}
 .an b{font-size:clamp(15px,1vw,18px)}
-.mo-bal b{font-size:18px}
 @media(max-width:1100px){.toprow{grid-template-columns:1fr}}
 /* ocultar metas */
 .mc{position:relative}
@@ -602,23 +595,18 @@ a.cjfoot:hover{background:rgba(79,179,138,.08)}
 .hday b{font-size:clamp(24px,1.6vw,32px);font-weight:400;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--c-earn)}
 .hday small{font-size:13px;color:#8f9aa3}
 .money .hvrow{flex-wrap:wrap;row-gap:12px}
-.mo-more{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 22px!important;border:0;border-top:1px solid rgba(255,255,255,.05);background:none;color:#9aa3ad;font-size:13px;cursor:pointer}
-.mo-more:hover{color:var(--ink)}.mo-more:focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:-3px;border-radius:12px}
-.mo-more svg{transition:transform .2s}.mo-more[aria-expanded=true] svg{transform:rotate(180deg)}
-.money{grid-template-areas:none!important}.money>.mo-main,.money>.mo-bar{grid-area:auto}.money>.mo-more{order:3}
-.money.mini{grid-template-columns:minmax(0,1fr)}
-.money.mini :is(.mo-bar,.pills,.hvf,.mo-bal){display:none}
-.money.mini .mo-main{padding-bottom:16px}
-/* «por día» va debajo de «Te quedan»; «Con futuros» (detalle abierto) queda al lado. */
+.mo-chev{color:#7f8892;transition:transform .2s}.mo-main:hover .mo-chev{color:var(--ink)}.mo-main[aria-expanded=true] .mo-chev{transform:rotate(180deg)}
+.mo-main:focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:-3px;border-radius:22px}
+.money{grid-template-areas:none!important}.money>.mo-main,.money>.mo-bar{grid-area:auto}
+.money.mini .mo-bar{display:none}
+/* «por día» va debajo de «Te quedan». */
 .money .hvrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:center}
 .money .hvrow .hv{grid-column:1;grid-row:1}
 .money .hvrow .hday{grid-column:1;grid-row:2;flex-direction:row;align-items:baseline;gap:8px;padding:0;border:0}
-.money .hvrow .hvf{grid-column:2;grid-row:1/3;justify-self:start}
 /* Resumen en dos mitades: lo que queda | Ganado sobre Gastado, con una sola barra entre los dos.
-   Con el detalle abierto se esconde: esas cifras ya salen en la barra. */
-.money.mini{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+   Esta parte no cambia al abrir el detalle: el detalle va debajo, a todo el ancho, con su propia barra. */
+.money{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 .mo-io{display:grid;grid-template-rows:1fr auto 1fr;padding:0!important;border-left:1px solid rgba(255,255,255,.05)}
-.money:not(.mini) .mo-io{display:none}
 .mo-io button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:baseline;gap:4px 12px;min-height:44px;min-width:0;padding:12px 24px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .mo-io button:hover{background:rgba(255,255,255,.02)}.mo-io button:focus-visible{outline:2px solid rgba(93,211,162,.55);outline-offset:-3px;border-radius:12px}
 .mo-io small{font-size:14px;color:#a9b8b0}
@@ -631,12 +619,19 @@ a.cjfoot:hover{background:rgba(79,179,138,.08)}
 .io-bar .x{background:repeating-linear-gradient(-45deg,#d9483a 0 6px,#a83428 6px 12px)}
 @media(prefers-reduced-motion:reduce){.io-bar span{transition:none}}
 @media(max-width:560px){
-  .money.mini{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-  .money.mini .mo-main{padding:16px 12px 16px 18px}
+  .money{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .money .mo-main{padding:16px 12px 16px 18px}
   .mo-io button{padding:10px 16px 8px 14px;gap:4px 6px}.mo-io button:last-child{padding:8px 16px 10px 14px}.mo-io small{font-size:12px}.mo-io b{font-size:19px}.io-bar{height:8px;margin:0 16px 0 14px}
 }
 
 .mo-main .lbl::before{display:none}
+.money>.mo-main{display:flex;flex-direction:column;align-items:stretch}
+.money>.mo-bar{grid-column:1/-1;border:0;border-top:1px solid rgba(255,255,255,.05);padding:16px 24px 18px;gap:14px;justify-content:flex-start}
+/* Barra del budget: gris azulado para no confundirla con la de ganado/gastado de arriba. */
+.money .mb-spent{background:linear-gradient(90deg,#4a5a70,#7f93ad);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.an-used small{color:#93a2b6}.an-used b{color:#c3d0e0}.an-used.warn b{color:#f0d595}.an-used.bad b{color:#f6b7ab}
+.lead .tk-used{stroke:rgba(147,162,182,.5)}
+@media(max-width:560px){.money>.mo-bar{padding:14px 16px 14px 18px}}
 @media(max-width:360px){.mo-io button{grid-template-columns:1fr;gap:5px}.mo-io b{font-size:18px}}
 
 /* Orden de la página: gasto justo bajo el budget y Metas pegada a él. En la compu, la columna derecha (agenda, fijados,
