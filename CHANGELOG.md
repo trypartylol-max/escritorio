@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — Detalle sin barra
+- El detalle del budget ya no tiene barra: son las mismas cifras en una fila (Budget, Usado, Ritmo hoy, Futuros, Libre o «Te faltan»). Tocar cada una abre su detalle.
+
 ## 2026-12-25 — SHAAH en dos anillos
 - La tarjeta de SHAAH muestra solo dos anillos, iguales a los de SHAAH (misma letra, colores, brillo y escala de notas): «Diario» (porcentaje de hoy) y «Semanal» (promedio de los últimos 7 días con registro, como en SHAAH). Salen los puntos, la racha y las barras de 14 días.
 

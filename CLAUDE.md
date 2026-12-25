@@ -13,7 +13,7 @@ Lanzador personal que une las apps del propietario. Proyecto **independiente**: 
 - Credencial: clave del dispositivo en localStorage (`esc-key`) o JWT de la sesión de Supabase.
 
 ## Tests
-- `npm install` y `CHROMIUM_PATH=/ruta/a/chrome npm test` (Playwright, ~30 s). Abren la página real con un servidor local y la API de Apps Script simulada (`tests/escritorio.test.cjs`): carga sin errores a 2560/1440/390 px, etiquetas de la barra sin pisarse, Tab/Enter/Esc por la barra y sus detalles, futuros y ⌘K. Córrelos antes de publicar y añade un caso cuando cambies algo de la barra o los detalles.
+- `npm install` y `CHROMIUM_PATH=/ruta/a/chrome npm test` (Playwright, ~30 s). Abren la página real con un servidor local y la API de Apps Script simulada (`tests/escritorio.test.cjs`): carga sin errores a 2560/1440/390 px, cifras del detalle en fila sin cortarse, Enter/Esc por ellas y sus detalles, futuros y ⌘K. Córrelos antes de publicar y añade un caso cuando cambies algo del resumen o los detalles.
 - En este entorno: `CHROMIUM_PATH=$(ls -d /opt/pw-browsers/chromium-1243/chrome-linux*/chrome)`.
 
 ## Publicar
