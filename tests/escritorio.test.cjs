@@ -60,8 +60,8 @@ for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844]]) {
   test(`carga sin errores a ${w}px y muestra la barra del budget`, async t => {
     const { page, errors } = await open(t, { width: w, height: h });
     const labels = await page.locator('.ann .an').allInnerTexts();
-    for (const k of ['GANADO', 'GASTADO', 'FUTUROS', 'LIBRE', 'BUDGET']) assert.ok(labels.some(l => l.toUpperCase().includes(k)), k);
-    if (w >= 1000) assert.ok(labels.some(l => /este pago/.test(l)), 'Ganado muestra el pago en curso'); // en móvil esa línea se oculta
+    for (const k of ['USADO', 'RITMO', 'FUTUROS', 'LIBRE', 'BUDGET']) assert.ok(labels.some(l => l.toUpperCase().includes(k)), k);
+    assert.ok(!labels.some(l => /ganado|gastado|3,546|4,076|6,724/i.test(l)), 'la barra del detalle no repite lo de arriba');
     assert.deepEqual(errors, []);
   });
 }
@@ -69,7 +69,7 @@ for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844]]) {
 test('budget resumido: dos cifras; al tocar se abre el detalle y se recuerda; el gasto queda debajo', async t => {
   for (const [w, h] of [[2560, 1300], [390, 844]]) {
     const { page, errors } = await open(t, { width: w, height: h });
-    await page.click('#moMore');
+    await page.click('#moMain');
     assert.equal(await page.locator('#moBar').isVisible(), false);
     assert.equal(await page.locator('#left').isVisible(), true);
     assert.equal(await page.locator('#perDay').isVisible(), true);
@@ -77,6 +77,7 @@ test('budget resumido: dos cifras; al tocar se abre el detalle y se recuerda; el
     assert.ok(y[1][0] - y[0][1] < 40, 'gasto pegado al budget');
     if (w < 1000) assert.ok(y[1][1] < h && y[2][0] > y[1][1], 'gasto en la primera pantalla y antes de la agenda');
     await page.click('.mo-main');
+    assert.equal(await page.locator('#drawer').isHidden(), true);
     assert.equal(await page.locator('#moBar').isVisible(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('esc-budget-abierto')), 'true');
     assert.deepEqual(errors, []);
@@ -86,8 +87,11 @@ test('budget resumido: dos cifras; al tocar se abre el detalle y se recuerda; el
 test('resumen: Ganado y Gastado se ven sin abrir el detalle y cada uno abre el suyo', async t => {
   for (const [w, h] of [[2560, 1300], [390, 844]]) {
     const { page, errors } = await open(t, { width: w, height: h });
-    assert.equal(await page.locator('#moIO').isVisible(), false, 'con el detalle abierto no se repiten');
-    await page.click('#moMore');
+    const top = () => page.evaluate(() => ['left', 'perDay', 'ioEarn', 'ioSpent', 'ioBar', 'moMain'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); }));
+    await page.waitForTimeout(1200);
+    const abierto = await top();
+    await page.click('#moMain');
+    assert.deepEqual(await top(), abierto, 'lo de arriba no se mueve al abrir o cerrar el detalle');
     for (const [id, n, k] of [['ioEarn', 3546, 'earn'], ['ioSpent', 4076, 'spent']]) {
       await page.waitForFunction(([i, v]) => Number(document.getElementById(i).textContent.replace(/\D/g, '')) === v, [id, n]);
       await page.click('#' + id);
@@ -96,8 +100,8 @@ test('resumen: Ganado y Gastado se ven sin abrir el detalle y cada uno abre el s
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.getElementById('drawer').hidden);
     }
-    const [io, more] = await page.evaluate(() => ['moIO', 'moMore'].map(i => document.getElementById(i).getBoundingClientRect().top));
-    assert.ok(io < more, 'va antes de «Ver detalle»');
+    const [io, more] = await page.evaluate(() => ['moIO', 'addForm'].map(i => document.getElementById(i).getBoundingClientRect().top));
+    assert.ok(io < more, 'va dentro del resumen, antes del formulario');
     const r = await page.evaluate(() => Object.fromEntries(['left', 'perDay', 'ioEarn', 'ioSpent'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [i, [b.left, b.right, b.top, b.bottom]]; })));
     assert.ok(r.perDay[2] >= r.left[3] - 1, '«por día» debajo de «Te quedan»');
     assert.ok(r.ioSpent[2] >= r.ioEarn[3], 'Ganado encima de Gastado');

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
-<link rel="stylesheet" href="./app.css?v=44fc2792">
+<link rel="stylesheet" href="./app.css?v=8d14e9ac">
 </head>
 <body>
 
@@ -43,22 +43,20 @@
 
 <div class="toprow">
   <section class="money mini" id="money" aria-label="Resumen del mes">
-    <button type="button" class="mo-main" data-detail="budget">
-      <span class="k-top"><span class="lbl"><i class="dot"></i>Te quedan</span><span class="pills"><span class="pill pv" id="pct">—</span><span class="pill pill2" id="daysPill"></span></span></span>
-      <span class="hvrow"><span class="hv pv" id="left">—</span><span class="hday" id="dayBox"><b class="pv" id="perDay">—</b><small>por día</small></span><span class="hvf" id="futBox"><span class="fl">Con futuros</span><span class="fv pv" id="leftFut">—</span><span class="fchip pv" id="futAmt"></span></span></span>
-          <span class="mo-bal" data-detail="bal"><span>Balance del mes</span><b class="pv" id="bal">—</b><small class="pv" id="balSub"></small></span>
+    <button type="button" class="mo-main" id="moMain" aria-expanded="false" aria-controls="moBar" title="Ver u ocultar el detalle">
+      <span class="k-top"><span class="lbl"><i class="dot"></i>Te quedan</span><svg class="mo-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></span>
+      <span class="hvrow"><span class="hv pv" id="left">—</span><span class="hday" id="dayBox"><b class="pv" id="perDay">—</b><small>por día</small></span></span>
     </button>
     <div class="mo-io" id="moIO">
       <button type="button" data-detail="earn"><small>Ganado</small><b class="pv in" id="ioEarn">—</b></button>
       <i class="io-bar" id="ioBar" aria-hidden="true"><span class="s" id="ioSpentBar"></span><span class="e" id="ioEarnBar"></span><span class="x" id="ioOverBar"></span></i>
       <button type="button" data-detail="spent"><small>Gastado</small><b class="pv out" id="ioSpent">—</b></button>
     </div>
-    <button type="button" class="mo-more" id="moMore" aria-expanded="false" aria-controls="moBar"><span>Ver detalle</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="mo-bar" id="moBar">
       <div class="ann ann-top" id="annTop"></div>
-      <div class="mb-track" id="mbTrack" role="img" aria-label="Gastado, futuros y ganado frente al budget">
+      <div class="mb-track" id="mbTrack" role="img" aria-label="Porcentaje usado, futuros y ritmo frente al budget">
         <span class="mb-spent" id="mbSpent"></span><span class="mb-fut" id="mbFut"></span><span class="mb-over" id="mbOver"></span>
-        <span class="mb-pace" id="mbPace"></span><span class="mb-earn" id="mbEarn"></span><span class="mb-end" id="mbEnd"></span>
+        <span class="mb-pace" id="mbPace"></span><span class="mb-end" id="mbEnd"></span>
       </div>
       <div class="ann ann-bot" id="annBot"></div>
     </div>
@@ -152,6 +150,6 @@
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="./fijados.js?v=742bd144"></script>
 <script src="./evento.js?v=9c348668"></script>
-<script src="./app.js?v=de3aa4f7"></script>
+<script src="./app.js?v=a5424cd7"></script>
 </body>
 </html>

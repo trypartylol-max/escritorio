@@ -98,45 +98,34 @@ function render(d) {
   $('left').style.color = left < 0 ? 'var(--c-spent)' : '';
   // Ritmo hoy: todo el budget (renta incluida) repartido por días: budget ÷ días del mes × días pasados.
   const paceAmt = budget * m, ahead = spent > paceAmt * 1.05;
-  $('pct').textContent = Math.round(p * 100) + '% usado';
-  $('pct').className = 'pill pv ' + (p >= 1 ? 'bad' : ahead ? 'warn' : 'ok');
-  $('daysPill').textContent = (dim - day) + (dim - day === 1 ? ' día' : ' días');
   // Por día: lo que queda repartido entre los días que faltan (el último día cuenta como uno).
   $('dayBox').hidden = left <= 0;
   if (left > 0) countTo($('perDay'), Math.floor(left / Math.max(1, dim - day)));
-  $('futBox').hidden = !fut;
-  if (fut) { countTo($('leftFut'), left - fut); $('leftFut').style.color = left - fut < 0 ? 'var(--c-spent)' : ''; $('futAmt').innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="fc-t"><b>−' + money(fut) + '</b><small>agendados</small></span>'; }
 
-  // barra única anotada: cada nombre y cantidad aparece una vez, junto a su parte de la barra
-  const S = Math.max(budget, earned, spent + fut, 1), pc = v => Math.max(0, Math.min(100, v / S * 100));
+  // Barra del detalle: el budget del mes. No repite lo de arriba (te quedan, por día, ganado, gastado): lo gastado va solo en %.
+  const S = Math.max(budget, spent + fut, 1), pc = v => Math.max(0, Math.min(100, v / S * 100));
   $('mbSpent').style.width = pc(Math.min(spent, budget)) + '%';
   $('mbOver').style.left = pc(budget) + '%'; $('mbOver').style.width = pc(Math.max(0, spent - budget)) + '%';
   $('mbFut').style.left = pc(spent) + '%'; $('mbFut').style.width = pc(fut) + '%';
   $('mbFut').classList.toggle('past', spent + fut > budget);
-  $('mbEarn').style.left = pc(earned) + '%';
   $('mbPace').style.left = pc(paceAmt) + '%';
   $('mbEnd').style.left = pc(budget) + '%'; $('mbEnd').hidden = S <= budget * 1.001;
   $('mbTrack').classList.toggle('over', spent > budget);
-  const free = Math.max(0, budget - spent - fut);
+  const free = Math.max(0, budget - spent - fut), falta = Math.max(0, spent + fut - budget);
   ANN = {
     top: [
-      { x: pc(earned), k: 'earn', n: 'Ganado', v: earned, sub: d.pago ? '+' + money(d.pago.amount || 0) + ' este pago' : '', d: 'earn' },
-      { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'pace' }
-    ],
+      { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'pace' },
+      falta > 0 && fut ? { x: pc(budget + falta / 2), k: 'over', n: 'Faltan con futuros', v: falta, d: spent > budget ? 'over' : 'free' } : null
+    ].filter(Boolean),
     bot: [
-      { x: pc(Math.min(spent, budget)), k: 'spent', n: 'Gastado', v: spent, d: 'spent', align: spent > budget ? 'c' : 'r' },
+      { x: pc(Math.min(spent, budget) / 2), k: 'used', c: p >= 1 ? 'bad' : ahead ? 'warn' : 'ok', n: 'Usado', txt: Math.round(p * 100) + '%', d: 'spent' },
       fut ? { x: pc(spent + fut / 2), k: 'fut', n: 'Futuros', v: fut, d: 'fut' } : null,
-      spent > budget ? { x: pc(budget + (spent - budget) / 2), k: 'over', n: 'Exceso', v: spent - budget, d: 'over' } : null,
       free > 0 ? { x: pc(spent + fut + free / 2), k: 'free', n: 'Libre', v: free, d: 'free' } : null,
       { x: pc(budget), k: 'budget', n: 'Budget', v: budget, d: 'budget', align: 'r' }
     ].filter(Boolean)
   };
   layoutAnn();
 
-  const bal = earned - spent;
-  countTo($('bal'), bal);
-  $('bal').style.color = bal < 0 ? 'var(--c-spent)' : 'var(--c-earn)';
-  $('balSub').textContent = fut ? 'con futuros ' + money(bal - fut) : '';
   const C = d.cmp || [], tn = C.reduce((s, x) => s + x.now, 0), tf = C.reduce((s, x) => s + (x.prevFull || 0), 0), df = Math.round(tn - tf);
 
   // foco
@@ -162,7 +151,7 @@ function layoutAnn() {
   [['annTop', ANN.top, true], ['annBot', ANN.bot, false]].forEach(([id, items0, up]) => {
     const items = items0.slice().sort((p, q) => p.x - q.x); // orden de izquierda a derecha (también para Tab)
     const box = $(id), W = box.clientWidth || 1;
-    box.innerHTML = '<svg class="lead" aria-hidden="true"></svg>' + items.map(a => '<button type="button" class="an an-' + a.k + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + money(a.v) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button>').join('');
+    box.innerHTML = '<svg class="lead" aria-hidden="true"></svg>' + items.map(a => '<button type="button" class="an an-' + a.k + (a.c ? ' ' + a.c : '') + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + (a.txt || money(a.v)) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button>').join('');
     const els = [...box.querySelectorAll('.an')], svg = box.querySelector('svg');
     const L = items.map((a, i) => { const w = els[i].offsetWidth, x = a.x / 100 * W; return { i, x, w, h: els[i].offsetHeight, l: a.align === 'r' ? x - w : x - w / 2 }; }).sort((p, q) => p.x - q.x);
     // ¿caben en una fila? si no, se reparten en dos filas alternas (pasa muy rara vez)
@@ -199,7 +188,7 @@ function layoutAnn() {
   });
   document.querySelectorAll('.ann [data-detail]').forEach(b => b.onclick = () => openDrawer(b.dataset.detail));
   // las cifras de la barra suben contando desde su valor anterior (o desde 0 al cargar)
-  [...ANN.top, ...ANN.bot].forEach(a => { const el = document.querySelector('.ann .an-' + a.k + ' b.pv'); if (!el) return; el._v = annPrev[a.k] ?? 0; countTo(el, a.v); annPrev[a.k] = a.v; });
+  [...ANN.top, ...ANN.bot].forEach(a => { if (a.txt) return; const el = document.querySelector('.ann .an-' + a.k + ' b.pv'); if (!el) return; el._v = annPrev[a.k] ?? 0; countTo(el, a.v); annPrev[a.k] = a.v; });
 }
 let annT; window.addEventListener('resize', () => { clearTimeout(annT); annT = setTimeout(layoutAnn, 80); });
 
@@ -743,17 +732,14 @@ $('drawerBody').addEventListener('click', async ev => {
 /* Budget resumido: «Te quedan», «por día», «Ganado» y «Gastado»; el resto se despliega al tocar (se recuerda en este dispositivo). */
 function setBudgetOpen(open) {
   $('money').classList.toggle('mini', !open);
-  $('moMore').setAttribute('aria-expanded', String(open));
-  $('moMore').firstElementChild.textContent = open ? 'Ver menos' : 'Ver detalle';
+  $('moMain').setAttribute('aria-expanded', String(open));
   if (open) layoutAnn();
 }
-$('moMore').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
+$('moMain').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
 setBudgetOpen(!!get('esc-budget-abierto', false));
 document.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => {
-  if (b.classList.contains('mo-main') && $('money').classList.contains('mini')) return $('moMore').click();
   openDrawer(b.dataset.detail);
 }));
-document.querySelector('.mo-bal').addEventListener('click', e => e.stopPropagation());
 $('drawerX').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
 
 /* ---------- modos ---------- */
