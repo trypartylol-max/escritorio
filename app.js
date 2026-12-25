@@ -189,10 +189,19 @@ $('quick').addEventListener('click', ev => {
 $('aCom').dataset.ph = $('aCom').placeholder;
 ['aCat', 'aCom'].forEach(id => $(id).addEventListener('input', () => { $('addForm').dataset.acc = ''; [...$('quick').children].forEach(x => x.classList.remove('armed')); }));
 
-/* ---------- SHAAH: nota de hoy y racha ---------- */
+/* ---------- SHAAH: anillos de hoy y de la semana ---------- */
 const ymd = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
 const gradeColor = g => /^S/.test(g) ? 'var(--gold)' : g === 'A' ? 'var(--in)' : g === 'B' ? '#5fb3c7' : g === 'C' ? '#d9a54a' : '#e0796b';
 let SH = null;
+// Mismos anillos que SHAAH: su escala de notas (GRADE) y su dibujo (ring), piel Original.
+const shGrade = p => p >= 95 ? ['S+', '#FFF1A8', '#FFD70099'] : p >= 85 ? ['S', '#FFD700', '#FFD70055'] : p >= 72 ? ['A', '#4ade80', '#4ade8055'] : p >= 45 ? ['B', '#60a5fa', '#60a5fa55'] :
+  p >= 30 ? ['C', '#f59e0b', '#f59e0b55'] : p >= 15 ? ['D', '#f97316', '#f9731655'] : ['F', '#ef4444', '#ef444455'];
+const shRing = (name, p) => {
+  const [l, c, g] = p == null ? ['—', '#9090aa', '#9090aa00'] : shGrade(p), r = 90, len = 2 * Math.PI * r;
+  return '<div class="sr1" style="--c:' + c + ';--g:' + g + '"><div class="srg"><svg viewBox="0 0 196 196" aria-hidden="true"><circle cx="98" cy="98" r="' + r + '"/>' +
+    (p > 0 ? '<circle class="on" cx="98" cy="98" r="' + r + '" stroke-dasharray="' + len + '" stroke-dashoffset="' + len * (1 - Math.min(100, p) / 100) + '"/>' : '') +
+    '</svg><b>' + l + '</b></div><span>' + name + (p == null ? '' : ' · ' + Math.round(p) + '%') + '</span></div>';
+};
 async function loadShaah() {
   const s = await session();
   if (!s) { $('shaahCard').hidden = true; return; }
@@ -206,14 +215,12 @@ async function loadShaah() {
     for (let i = 0; i < 60; i++) { const r = H[ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i))]; if (ok(r)) streak++; else if (i > 0) break; }
     const today = H[ymd(t)];
     SH = { today, streak, grade: today && today.grade ? today.grade : null };
-    const g = today && today.grade ? today.grade : '–';
-    $('shaahCard').style.setProperty('--g', today ? gradeColor(g) : 'var(--dim)');
-    $('shGrade').textContent = g;
-    $('shToday').textContent = today ? (today.pct || 0) + '% · ' + Math.round(today.score || 0) + ' pts' : 'Sin marcar todavía';
-    $('shStreak').innerHTML = streak ? 'racha ' + B(streak + (streak === 1 ? ' día' : ' días')) : 'sin racha';
-    let bars = '';
-    for (let i = 13; i >= 0; i--) { const r = H[ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i))]; const pc = r && r.max ? Math.min(100, r.score / r.max * 100) : 0; bars += '<i class="' + (ok(r) ? 'ok' : '') + '" style="height:' + Math.max(7, pc) + '%"></i>'; }
-    $('shBars').innerHTML = bars;
+    // Semana: promedio de los últimos 7 días con registro, igual que en el historial de SHAAH.
+    const pcOf = r => r.pct != null ? +r.pct : r.max ? Math.round(r.score / r.max * 100) : 0;
+    const wk = [];
+    for (let i = 0; i < 7; i++) { const r = H[ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i))]; if (r) wk.push(pcOf(r)); }
+    const week = wk.length ? Math.round(wk.reduce((a, x) => a + x, 0) / wk.length) : null;
+    $('shRings').innerHTML = shRing('Diario', today ? (today.max ? today.score / today.max * 100 : pcOf(today)) : null) + shRing('Semanal', week);
     $('shaahCard').hidden = false;
   } catch (e) { /* sin datos de SHAAH: se queda oculto */ }
 }

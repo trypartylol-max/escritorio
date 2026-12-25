@@ -6,7 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 let server, browser, base;
 
 // Datos de ejemplo con la misma forma que devuelve la API ({op:'all'}).
@@ -291,4 +291,26 @@ test('sin sesión de Google el panel lo dice en vez de quedar vacío', async t =
   const { page } = await open(t);
   await page.click('.pin.live');
   assert.match(await page.locator('#pjxList').innerText(), /Entra con Google/);
+});
+
+test('SHAAH: dos anillos, diario y promedio de los últimos 7 días', async t => {
+  const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const row = (n, pct) => ({ date: day(n), score: pct, max: 100, pct, grade: 'B' });
+  for (const [rows, want, names] of [
+    [[row(0, 40), row(1, 80), row(3, 90), row(7, 0)], ['C', 'B'], ['Diario · 40%', 'Semanal · 70%']], // el día 7 queda fuera; los días sin registro no cuentan
+    [[row(1, 80)], ['—', 'A'], ['Diario', 'Semanal · 80%']],
+    [[], ['—', '—'], ['Diario', 'Semanal']]
+  ]) for (const vp of [{ width: 2560, height: 1300 }, { width: 390, height: 844 }]) {
+    const { page, errors } = await open(t, vp, { setup: async (ctx, page) => {
+      await withSession(ctx, page);
+      await page.route(/\/rest\/v1\/day_logs/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(rows) }));
+    } });
+    await page.waitForSelector('#shaahCard:not([hidden]) .srg');
+    assert.deepEqual(await page.$$eval('.srg b', e => e.map(x => x.textContent)), want);
+    assert.deepEqual(await page.$$eval('.sr1 > span', e => e.map(x => x.textContent)), names);
+    assert.equal(await page.locator('.srg circle.on').count(), want.filter(x => x !== '—').length);
+    assert.ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("58px 'Bebas Neue'") && [...document.fonts].some(f => /Bebas/.test(f.family) && f.status === 'loaded'); }), 'carga la letra de SHAAH');
+    if (process.env.SHOT_SHAAH && rows.length === 4) { await page.locator('#shaahCard').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.SHOT_SHAAH + vp.width + '.png' }); }
+    assert.deepEqual(errors, []);
+  }
 });
