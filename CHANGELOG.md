@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — SHAAH en dos anillos
+- La tarjeta de SHAAH muestra solo dos anillos, iguales a los de SHAAH (misma letra, colores, brillo y escala de notas): «Diario» (porcentaje de hoy) y «Semanal» (promedio de los últimos 7 días con registro, como en SHAAH). Salen los puntos, la racha y las barras de 14 días.
+
 ## 2026-12-25 — Ganado y Gastado en el resumen
 - El budget resumido muestra también «Ganado» encima de «Gastado», con una sola barra entre los dos (rojo = gastado, verde = lo que queda de lo ganado, rayado = gastado de más), a la derecha de «Te quedan». Tocar cada uno abre su detalle.
 - «por día» pasa debajo de «Te quedan».

@@ -1,3 +1,5 @@
+/* La letra de los anillos de SHAAH (Bebas Neue, licencia OFL) */
+@font-face{font-family:'Bebas Neue';src:url('./vendor/bebas-neue-400.woff2') format('woff2');font-weight:400;font-display:swap}
 html{background-color:#0a0b0d}
 /* Escritorio — tokens */
 :root{
@@ -212,17 +214,19 @@ body.priv .pv.rv{filter:none}
 .qc.armed{border-color:var(--in);background:rgba(79,179,138,.14)}
 .qc.armed b{color:var(--in)}
 .qc[disabled]{opacity:.5}
-.shaah{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;color:inherit;text-decoration:none;margin-bottom:14px}
+.shaah{display:block;color:inherit;text-decoration:none;margin-bottom:14px}
 .shaah:hover{background:var(--card2)}
-.sg{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:700;letter-spacing:-.03em;background:var(--card2);color:var(--g,var(--ink))}
 .st{font-size:13px;color:var(--dim)}
 .sv{font-size:20px;font-weight:600;margin:2px 0}
-.ss{font-size:14px;color:var(--dim)}.ss b{color:var(--ink)}
-.sbars{display:flex;align-items:flex-end;gap:3px;height:44px}
-.sbars i{display:block;width:6px;border-radius:3px;background:var(--line);min-height:3px}
-.sbars i.ok{background:var(--g,var(--in))}
+.srs{display:flex;justify-content:space-evenly;gap:18px}
+.sr1{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;color:var(--dim)}
+.srg{position:relative;width:140px;height:140px;display:grid;place-items:center}
+.srg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 14px var(--g));overflow:visible}
+.srg circle{fill:none;stroke:#0f0f1e;stroke-width:12}
+.srg circle.on{stroke:var(--c);stroke-linecap:round}
+.srg b{position:relative;font-family:'Bebas Neue',Inter,sans-serif;font-weight:400;font-size:58px;line-height:1;color:var(--c);text-shadow:0 0 40px var(--g)}
 .gbtn{width:100%;height:48px;border:0;border-radius:12px;background:#e9ecf1;color:#111;font-weight:600;font-size:16px;cursor:pointer;margin:6px 0 10px}
-@media(max-width:560px){.sbars{display:none}.shaah{grid-template-columns:auto 1fr}.qc{padding:9px 13px;font-size:14px}}
+@media(max-width:560px){.qc{padding:9px 13px;font-size:14px}}
 .vgroups{display:flex;gap:18px;flex-wrap:wrap;margin:-4px 0 12px}
 .vgroups span{display:flex;flex-direction:column;gap:2px}
 .vgroups small{font-size:12px;color:var(--dim)}
@@ -473,8 +477,6 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none}
 .vc{text-align:left;align-items:stretch}
 .vc .vt{width:100%}
 .vc .a,.vc .n{align-self:flex-start}
-.shaah .st{display:block;padding:0;border:0;border-radius:0;background:none;font-size:13px;color:var(--dim);cursor:inherit}
-.shaah .st + .st{border:0}
 #vou{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 .vc{padding:13px 13px 12px}
 .vc .a{font-size:clamp(20px,1.35vw,26px)}
