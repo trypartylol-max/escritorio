@@ -1,7 +1,7 @@
 // Escritorio — service worker propio (scope /escritorio/). Guarda solo los archivos de la app;
 // nunca los datos ni las llamadas a la API.
-const CACHE = 'escritorio-v63';
-const FILES = ['./', './index.html', './app.css', './app.js', './evento.js', './fijados.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icons/cocina.png', './icons/coach.png', './icons/netaudit.png', './icons/shaah.png', './icons/control.png', './icons/caja.png', './icons/scorecard.png', './icons/libro.png', './vendor/supabase-2.118.0.js'];
+const CACHE = 'escritorio-v64';
+const FILES = ['./', './index.html', './app.css', './app.js', './evento.js', './fijados.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icons/cocina.png', './icons/coach.png', './icons/netaudit.png', './icons/shaah.png', './icons/control.png', './icons/caja.png', './icons/scorecard.png', './icons/libro.png', './vendor/bebas-neue-400.woff2', './vendor/supabase-2.118.0.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('escritorio-') && k !== CACHE) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', e => {
