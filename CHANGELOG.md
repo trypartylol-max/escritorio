@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2026-12-25 — Budget resumido y gasto a mano
+- El budget muestra «Te quedan» y «por día»; lo demás (barra, futuros, balance) se abre con «Ver detalle», que se recuerda en cada dispositivo.
+- El formulario de gasto va justo debajo del budget, también en el celular; en la compu eso llena el hueco que quedaba.
+- Celular: el ojo de ocultar metas ya no tapa el porcentaje.
+
 ## 2026-12-18 — Documentos fijados
 - Nueva tarjeta «Fijados» debajo de «Próximos días»: enlaces a documentos que el propietario fija. La lista vive en `fijados.js` (título, enlace, ícono, nota). Primer documento: «Tus proyectos en Claude Duet».
 - ⌘K también abre los documentos fijados («Abrir …»).

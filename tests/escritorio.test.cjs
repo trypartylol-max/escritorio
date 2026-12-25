@@ -41,7 +41,7 @@ after(async () => { await browser?.close(); server?.close(); });
 async function open(t, viewport = { width: 2560, height: 1300 }, opts = {}) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
   t.after(() => ctx.close());
-  await ctx.addInitScript(() => localStorage.setItem('esc-key', JSON.stringify('k')));
+  await ctx.addInitScript(() => { localStorage.setItem('esc-key', JSON.stringify('k')); localStorage.setItem('esc-budget-abierto', 'true'); });
   const page = await ctx.newPage();
   const errors = [], posts = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -65,6 +65,23 @@ for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844]]) {
     assert.deepEqual(errors, []);
   });
 }
+
+test('budget resumido: dos cifras; al tocar se abre el detalle y se recuerda; el gasto queda debajo', async t => {
+  for (const [w, h] of [[2560, 1300], [390, 844]]) {
+    const { page, errors } = await open(t, { width: w, height: h });
+    await page.click('#moMore');
+    assert.equal(await page.locator('#moBar').isVisible(), false);
+    assert.equal(await page.locator('#left').isVisible(), true);
+    assert.equal(await page.locator('#perDay').isVisible(), true);
+    const y = await page.evaluate(() => ['money', 'addForm', 'agCard'].map(i => document.getElementById(i).getBoundingClientRect()).map(r => [r.top, r.bottom]));
+    assert.ok(y[1][0] - y[0][1] < 40, 'gasto pegado al budget');
+    if (w < 1000) assert.ok(y[1][1] < h && y[2][0] > y[1][1], 'gasto en la primera pantalla y antes de la agenda');
+    await page.click('.mo-main');
+    assert.equal(await page.locator('#moBar').isVisible(), true);
+    assert.equal(await page.evaluate(() => localStorage.getItem('esc-budget-abierto')), 'true');
+    assert.deepEqual(errors, []);
+  }
+});
 
 test('las etiquetas de la barra no se pisan', async t => {
   const { page } = await open(t, { width: 1440, height: 900 });

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
-<link rel="stylesheet" href="./app.css?v=95aa4eb0">
+<link rel="stylesheet" href="./app.css?v=97a89cb5">
 </head>
 <body>
 
@@ -42,13 +42,14 @@
   </header>
 
 <div class="toprow">
-  <section class="money" aria-label="Resumen del mes">
+  <section class="money mini" id="money" aria-label="Resumen del mes">
     <button type="button" class="mo-main" data-detail="budget">
-      <span class="k-top"><span class="lbl"><i class="dot"></i>Te queda del budget</span><span class="pills"><span class="pill pv" id="pct">—</span><span class="pill pill2" id="daysPill"></span></span></span>
-      <span class="hvrow"><span class="hv pv" id="left">—</span><span class="hvf" id="futBox"><span class="fl">Con futuros</span><span class="fv pv" id="leftFut">—</span><span class="fchip pv" id="futAmt"></span></span></span>
+      <span class="k-top"><span class="lbl"><i class="dot"></i>Te quedan</span><span class="pills"><span class="pill pv" id="pct">—</span><span class="pill pill2" id="daysPill"></span></span></span>
+      <span class="hvrow"><span class="hv pv" id="left">—</span><span class="hday" id="dayBox"><b class="pv" id="perDay">—</b><small>por día</small></span><span class="hvf" id="futBox"><span class="fl">Con futuros</span><span class="fv pv" id="leftFut">—</span><span class="fchip pv" id="futAmt"></span></span></span>
           <span class="mo-bal" data-detail="bal"><span>Balance del mes</span><b class="pv" id="bal">—</b><small class="pv" id="balSub"></small></span>
     </button>
-    <div class="mo-bar">
+    <button type="button" class="mo-more" id="moMore" aria-expanded="false" aria-controls="moBar"><span>Ver detalle</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="mo-bar" id="moBar">
       <div class="ann ann-top" id="annTop"></div>
       <div class="mb-track" id="mbTrack" role="img" aria-label="Gastado, futuros y ganado frente al budget">
         <span class="mb-spent" id="mbSpent"></span><span class="mb-fut" id="mbFut"></span><span class="mb-over" id="mbOver"></span>
@@ -67,6 +68,10 @@
           <div class="evact"><button type="button" class="evx" id="evX">Cancelar</button><button class="evok" id="evOk">Agendar</button></div>
         </form><div id="agenda" class="muted">cargando…</div></div>
   <div class="card pins" id="pinCard" hidden><h2>Fijados</h2><div class="pgrid" id="pins"></div></div>
+    <div class="col" id="colR">
+      <a class="card shaah" id="shaahCard" href="https://trypartylol-max.github.io/shaah/" target="_blank" rel="noopener" hidden><div class="sg" id="shGrade">–</div><div class="si"><div class="st">SHAAH · hoy</div><div class="sv" id="shToday"></div><div class="ss" id="shStreak"></div></div><div class="sbars" id="shBars" aria-hidden="true"></div></a>
+      <div class="card" id="vouCard" hidden><h2 class="h2row">Vouchers<span class="vtot pv" id="vouTot"></span></h2><div class="vgroups" id="vouGroups"></div><div id="vou"></div><button type="button" class="more" id="vouMore"></button></div>
+    </div>
   </div>
 </div>
 
@@ -83,10 +88,6 @@
     <div class="col">
       <div class="card" id="metasCard" hidden><h2 class="h2row">Metas<button type="button" class="mhid" id="metasHidBtn" hidden></button></h2><div class="metas" id="metas"></div></div>
       <details class="card cmp" id="cmpCard" hidden><summary><span class="ch">Este mes vs <span id="prevName">mes pasado</span></span><span class="cs pv" id="cmpS"></span></summary><div id="cmp"></div></details>
-    </div>
-    <div class="col">
-      <a class="card shaah" id="shaahCard" href="https://trypartylol-max.github.io/shaah/" target="_blank" rel="noopener" hidden><div class="sg" id="shGrade">–</div><div class="si"><div class="st">SHAAH · hoy</div><div class="sv" id="shToday"></div><div class="ss" id="shStreak"></div></div><div class="sbars" id="shBars" aria-hidden="true"></div></a>
-      <div class="card" id="vouCard" hidden><h2 class="h2row">Vouchers<span class="vtot pv" id="vouTot"></span></h2><div class="vgroups" id="vouGroups"></div><div id="vou"></div><button type="button" class="more" id="vouMore"></button></div>
     </div>
   </section>
 </main>
@@ -146,6 +147,6 @@
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="./fijados.js?v=742bd144"></script>
 <script src="./evento.js?v=9c348668"></script>
-<script src="./app.js?v=4e9865e6"></script>
+<script src="./app.js?v=3fded254"></script>
 </body>
 </html>
