@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
-<link rel="stylesheet" href="./app.css?v=c1bb8af4">
+<link rel="stylesheet" href="./app.css?v=44fc2792">
 </head>
 <body>
 
@@ -49,8 +49,9 @@
           <span class="mo-bal" data-detail="bal"><span>Balance del mes</span><b class="pv" id="bal">—</b><small class="pv" id="balSub"></small></span>
     </button>
     <div class="mo-io" id="moIO">
-      <button type="button" data-detail="earn"><small>Ganado</small><b class="pv in" id="ioEarn">—</b><i aria-hidden="true"><span id="ioEarnBar"></span></i></button>
-      <button type="button" data-detail="spent"><small>Gastado</small><b class="pv out" id="ioSpent">—</b><i aria-hidden="true"><span id="ioSpentBar"></span></i></button>
+      <button type="button" data-detail="earn"><small>Ganado</small><b class="pv in" id="ioEarn">—</b></button>
+      <i class="io-bar" id="ioBar" aria-hidden="true"><span class="s" id="ioSpentBar"></span><span class="e" id="ioEarnBar"></span><span class="x" id="ioOverBar"></span></i>
+      <button type="button" data-detail="spent"><small>Gastado</small><b class="pv out" id="ioSpent">—</b></button>
     </div>
     <button type="button" class="mo-more" id="moMore" aria-expanded="false" aria-controls="moBar"><span>Ver detalle</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="mo-bar" id="moBar">
@@ -151,6 +152,6 @@
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="./fijados.js?v=742bd144"></script>
 <script src="./evento.js?v=9c348668"></script>
-<script src="./app.js?v=4d4ad989"></script>
+<script src="./app.js?v=de3aa4f7"></script>
 </body>
 </html>

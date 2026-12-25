@@ -92,8 +92,9 @@ function render(d) {
 
   countTo($('left'), left);
   countTo($('ioEarn'), earned); countTo($('ioSpent'), spent);
-  const io = Math.max(earned, spent, 1);
-  $('ioEarnBar').style.width = Math.max(0, earned) / io * 100 + '%'; $('ioSpentBar').style.width = Math.max(0, spent) / io * 100 + '%';
+  // Una sola barra: rojo = gastado, verde = lo que queda de lo ganado, rayado = lo gastado por encima de lo ganado.
+  const E = Math.max(0, earned), G = Math.max(0, spent), io = v => v / Math.max(E, G, 1) * 100 + '%';
+  $('ioSpentBar').style.width = io(Math.min(E, G)); $('ioEarnBar').style.width = io(Math.max(0, E - G)); $('ioOverBar').style.width = io(Math.max(0, G - E));
   $('left').style.color = left < 0 ? 'var(--c-spent)' : '';
   // Ritmo hoy: todo el budget (renta incluida) repartido por días: budget ÷ días del mes × días pasados.
   const paceAmt = budget * m, ahead = spent > paceAmt * 1.05;

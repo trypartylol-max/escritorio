@@ -1,7 +1,7 @@
 # Historial de cambios
 
 ## 2026-12-25 — Ganado y Gastado en el resumen
-- El budget resumido muestra también «Ganado» encima de «Gastado», con barras a la misma escala, a la derecha de «Te quedan». Tocar cada uno abre su detalle.
+- El budget resumido muestra también «Ganado» encima de «Gastado», con una sola barra entre los dos (rojo = gastado, verde = lo que queda de lo ganado, rayado = gastado de más), a la derecha de «Te quedan». Tocar cada uno abre su detalle.
 - «por día» pasa debajo de «Te quedan».
 
 ## 2026-12-25 — Iconos nuevos
