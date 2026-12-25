@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-25 — Ganado y Gastado en el resumen
+- El budget resumido muestra también «Ganado» encima de «Gastado», con una sola barra entre los dos (rojo = gastado, verde = lo que queda de lo ganado, rayado = gastado de más), a la derecha de «Te quedan». Tocar cada uno abre su detalle.
+- «por día» pasa debajo de «Te quedan».
+
 ## 2026-12-25 — Iconos nuevos
 - Cada app tiene un color de fondo y un dibujo propio, fáciles de distinguir entre sí. Escritorio: azul con cuadrícula. Caja, Event Scorecard y Libro Mayor dejan el emoji. SHAAH no cambia.
 
