@@ -98,7 +98,6 @@ function render(d) {
   $('left').style.color = left < 0 ? 'var(--c-spent)' : '';
   // Ritmo hoy: todo el budget (renta incluida) repartido por días: budget ÷ días del mes × días pasados.
   const paceAmt = budget * m, ahead = spent > paceAmt * 1.05;
-  $('daysPill').textContent = (dim - day === 1 ? 'falta 1 día' : 'faltan ' + (dim - day) + ' días');
   // Por día: lo que queda repartido entre los días que faltan (el último día cuenta como uno).
   $('dayBox').hidden = left <= 0;
   if (left > 0) countTo($('perDay'), Math.floor(left / Math.max(1, dim - day)));
@@ -127,10 +126,6 @@ function render(d) {
   };
   layoutAnn();
 
-  const bal = earned - spent;
-  countTo($('bal'), bal);
-  $('bal').style.color = bal < 0 ? 'var(--c-spent)' : 'var(--c-earn)';
-  $('balSub').textContent = fut ? 'con futuros ' + money(bal - fut) : '';
   const C = d.cmp || [], tn = C.reduce((s, x) => s + x.now, 0), tf = C.reduce((s, x) => s + (x.prevFull || 0), 0), df = Math.round(tn - tf);
 
   // foco
@@ -737,14 +732,12 @@ $('drawerBody').addEventListener('click', async ev => {
 /* Budget resumido: «Te quedan», «por día», «Ganado» y «Gastado»; el resto se despliega al tocar (se recuerda en este dispositivo). */
 function setBudgetOpen(open) {
   $('money').classList.toggle('mini', !open);
-  $('moMore').setAttribute('aria-expanded', String(open));
-  $('moMore').firstElementChild.textContent = open ? 'Ver menos' : 'Ver detalle';
+  $('moMain').setAttribute('aria-expanded', String(open));
   if (open) layoutAnn();
 }
-$('moMore').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
+$('moMain').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
 setBudgetOpen(!!get('esc-budget-abierto', false));
 document.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => {
-  if (b.classList.contains('mo-main') && $('money').classList.contains('mini')) return $('moMore').click();
   openDrawer(b.dataset.detail);
 }));
 $('drawerX').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
