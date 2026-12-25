@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — Detalle sin barra
+- El detalle del budget ya no tiene barra: son las mismas cifras en una fila (Budget, Usado, Ritmo hoy, Futuros, Libre o «Te faltan»). Tocar cada una abre su detalle.
+
 ## 2026-12-25 — El detalle va aparte
 - El detalle se abre y se cierra tocando «Te quedan» (flechita al lado); ya no hay botón «Ver detalle / Ver menos».
 - Lo de arriba (Te quedan, por día, Ganado, Gastado y su barra) queda igual al abrirlo. Debajo aparece otra barra, la del budget, que no repite esos valores: % usado, ritmo, futuros, libre y budget. El balance del mes está al tocar «Ganado».

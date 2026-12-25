@@ -102,29 +102,15 @@ function render(d) {
   $('dayBox').hidden = left <= 0;
   if (left > 0) countTo($('perDay'), Math.floor(left / Math.max(1, dim - day)));
 
-  // Barra del detalle: el budget del mes. No repite lo de arriba (te quedan, por día, ganado, gastado): lo gastado va solo en %.
-  const S = Math.max(budget, spent + fut, 1), pc = v => Math.max(0, Math.min(100, v / S * 100));
-  $('mbSpent').style.width = pc(Math.min(spent, budget)) + '%';
-  $('mbOver').style.left = pc(budget) + '%'; $('mbOver').style.width = pc(Math.max(0, spent - budget)) + '%';
-  $('mbFut').style.left = pc(spent) + '%'; $('mbFut').style.width = pc(fut) + '%';
-  $('mbFut').classList.toggle('past', spent + fut > budget);
-  $('mbPace').style.left = pc(paceAmt) + '%';
-  $('mbEnd').style.left = pc(budget) + '%'; $('mbEnd').hidden = S <= budget * 1.001;
-  $('mbTrack').classList.toggle('over', spent > budget);
-  const free = Math.max(0, budget - spent - fut), falta = Math.max(0, spent + fut - budget);
-  ANN = {
-    top: [
-      { x: pc(paceAmt), k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'pace' },
-      falta > 0 && fut ? { x: pc(budget + falta / 2), k: 'over', n: 'Faltan con futuros', v: falta, d: spent > budget ? 'over' : 'free' } : null
-    ].filter(Boolean),
-    bot: [
-      { x: pc(Math.min(spent, budget) / 2), k: 'used', c: p >= 1 ? 'bad' : ahead ? 'warn' : 'ok', n: 'Usado', txt: Math.round(p * 100) + '%', d: 'spent' },
-      fut ? { x: pc(spent + fut / 2), k: 'fut', n: 'Futuros', v: fut, d: 'fut' } : null,
-      free > 0 ? { x: pc(spent + fut + free / 2), k: 'free', n: 'Libre', v: free, d: 'free' } : null,
-      { x: pc(budget), k: 'budget', n: 'Budget', v: budget, d: 'budget', align: 'r' }
-    ].filter(Boolean)
-  };
-  layoutAnn();
+  // Detalle: el budget del mes en cifras. No repite lo de arriba (te quedan, por día, ganado, gastado): lo gastado va solo en %.
+  const rest = budget - spent - fut;
+  renderStats([
+    { k: 'budget', n: 'Budget', v: budget, d: 'budget' },
+    { k: 'used', c: p >= 1 ? 'bad' : ahead ? 'warn' : '', n: 'Usado', txt: Math.round(p * 100) + '%', d: 'spent' },
+    { k: 'pace', n: 'Ritmo hoy', v: paceAmt, d: 'pace' },
+    fut ? { k: 'fut', n: 'Futuros', v: fut, d: 'fut' } : null,
+    rest > 0 ? { k: 'free', n: 'Libre', v: rest, d: 'free' } : rest < 0 && fut ? { k: 'over', n: 'Te faltan', v: -rest, d: 'free' } : null
+  ].filter(Boolean));
 
   const C = d.cmp || [], tn = C.reduce((s, x) => s + x.now, 0), tf = C.reduce((s, x) => s + (x.prevFull || 0), 0), df = Math.round(tn - tf);
 
@@ -143,54 +129,18 @@ function render(d) {
   if (!$('drawer').hidden && $('drawer').dataset.kind) openDrawer($('drawer').dataset.kind);
 }
 
-/* ---------- etiquetas de la barra: una fila, separadas en horizontal y unidas a su punto con una guía curva ---------- */
-let ANN = null; const annPrev = {};
-function layoutAnn() {
-  if (!ANN) return;
-  const NS = 'http://www.w3.org/2000/svg', GAP = 22, LEAD = 14;
-  [['annTop', ANN.top, true], ['annBot', ANN.bot, false]].forEach(([id, items0, up]) => {
-    const items = items0.slice().sort((p, q) => p.x - q.x); // orden de izquierda a derecha (también para Tab)
-    const box = $(id), W = box.clientWidth || 1;
-    box.innerHTML = '<svg class="lead" aria-hidden="true"></svg>' + items.map(a => '<button type="button" class="an an-' + a.k + (a.c ? ' ' + a.c : '') + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + (a.txt || money(a.v)) + '</b>' + (a.sub ? '<em class="pv">' + esc(a.sub) + '</em>' : '') + '</button>').join('');
-    const els = [...box.querySelectorAll('.an')], svg = box.querySelector('svg');
-    const L = items.map((a, i) => { const w = els[i].offsetWidth, x = a.x / 100 * W; return { i, x, w, h: els[i].offsetHeight, l: a.align === 'r' ? x - w : x - w / 2 }; }).sort((p, q) => p.x - q.x);
-    // ¿caben en una fila? si no, se reparten en dos filas alternas (pasa muy rara vez)
-    const fits = L.reduce((s, o) => s + o.w, 0) + GAP * (L.length - 1) <= W;
-    const rowsOf = fits ? [L] : [L.filter((o, k) => k % 2 === 0), L.filter((o, k) => k % 2 === 1)];
-    let H = 0;
-    rowsOf.forEach((row, r) => {
-      // separa sin cambiar el orden: empuja a la derecha, luego encaja en el borde y empuja a la izquierda
-      row.forEach(o => { o.l = Math.max(0, Math.min(W - o.w, o.l)); });
-      for (let k = 1; k < row.length; k++) row[k].l = Math.max(row[k].l, row[k - 1].l + row[k - 1].w + GAP);
-      if (row.length) row[row.length - 1].l = Math.min(row[row.length - 1].l, W - row[row.length - 1].w);
-      for (let k = row.length - 2; k >= 0; k--) row[k].l = Math.min(row[k].l, row[k + 1].l - row[k].w - GAP);
-      row.forEach(o => { o.l = Math.max(0, o.l); });
-      const off = LEAD + (r ? Math.max(...rowsOf[0].map(o => o.h)) + 8 : 0);
-      row.forEach(o => {
-        const el = els[o.i], a = items[o.i];
-        // el punto de anclaje dentro de la etiqueta: el borde más cercano a su punto en la barra
-        const ax = Math.max(o.l + 2, Math.min(o.l + o.w - 2, o.x));
-        el.classList.toggle('to-r', o.x >= o.l + o.w - 2);
-        el.classList.toggle('to-c', o.x > o.l + 2 && o.x < o.l + o.w - 2 && Math.abs(o.x - (o.l + o.w / 2)) < 2);
-        el.style.left = o.l + 'px';
-        el.style[up ? 'bottom' : 'top'] = off + 'px';
-        const path = document.createElementNS(NS, 'path'), y0 = 0, y1 = off - 2, m = (y0 + y1) / 2;
-        path.setAttribute('d', 'M' + o.x + ' ' + y0 + ' C' + o.x + ' ' + m + ' ' + ax + ' ' + m + ' ' + ax + ' ' + y1);
-        path.setAttribute('class', 'tk-' + a.k);
-        svg.appendChild(path);
-        H = Math.max(H, off + o.h);
-      });
-    });
-    box.style.height = H + 'px';
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.setAttribute('width', W); svg.setAttribute('height', H);
-    if (up) svg.style.transform = 'scaleY(-1)';
+/* ---------- detalle del budget: una fila de cifras; tocar una abre su detalle ---------- */
+const statPrev = {};
+function renderStats(list) {
+  const box = $('moBar'), foc = box.contains(document.activeElement) ? document.activeElement.dataset.detail : null;
+  box.innerHTML = list.map(a => '<button type="button" class="bs bs-' + a.k + (a.c ? ' ' + a.c : '') + '" data-detail="' + a.d + '"><small>' + esc(a.n) + '</small><b class="pv">' + (a.txt || money(a.v)) + '</b></button>').join('');
+  [...box.children].forEach((b, i) => {
+    const a = list[i], el = b.querySelector('b');
+    b.onclick = () => openDrawer(a.d);
+    if (!a.txt) { el._v = statPrev[a.k] ?? 0; countTo(el, a.v); statPrev[a.k] = a.v; }
   });
-  document.querySelectorAll('.ann [data-detail]').forEach(b => b.onclick = () => openDrawer(b.dataset.detail));
-  // las cifras de la barra suben contando desde su valor anterior (o desde 0 al cargar)
-  [...ANN.top, ...ANN.bot].forEach(a => { if (a.txt) return; const el = document.querySelector('.ann .an-' + a.k + ' b.pv'); if (!el) return; el._v = annPrev[a.k] ?? 0; countTo(el, a.v); annPrev[a.k] = a.v; });
+  if (foc) box.querySelector('[data-detail="' + foc + '"]')?.focus();
 }
-let annT; window.addEventListener('resize', () => { clearTimeout(annT); annT = setTimeout(layoutAnn, 80); });
 
 /* ---------- categorías en alerta (≥90 % del budget) ---------- */
 function catAlerts(d) {
@@ -711,7 +661,7 @@ function closeDrawer() {
   else { dr.classList.add('closing'); sc.classList.add('closing'); drawerCloseT = setTimeout(done, 190); }
   const o = drawerOpener; drawerOpener = null;
   if (o && document.contains(o)) o.focus({ preventScroll: true });
-  else { const k = document.querySelector('.ann .an:focus'); if (k) k.blur(); }
+  else { const k = document.querySelector('#moBar .bs:focus'); if (k) k.blur(); }
 }
 // Tab se queda dentro del panel mientras está abierto
 $('drawer').addEventListener('keydown', e => {
@@ -733,7 +683,6 @@ $('drawerBody').addEventListener('click', async ev => {
 function setBudgetOpen(open) {
   $('money').classList.toggle('mini', !open);
   $('moMain').setAttribute('aria-expanded', String(open));
-  if (open) layoutAnn();
 }
 $('moMain').onclick = () => { const open = $('money').classList.contains('mini'); set('esc-budget-abierto', open); setBudgetOpen(open); };
 setBudgetOpen(!!get('esc-budget-abierto', false));

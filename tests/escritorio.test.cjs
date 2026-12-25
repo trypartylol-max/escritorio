@@ -52,16 +52,16 @@ async function open(t, viewport = { width: 2560, height: 1300 }, opts = {}) {
   await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
   if (opts.setup) await opts.setup(ctx, page);
   await page.goto(base);
-  await page.waitForSelector('.ann .an');
+  await page.waitForSelector('#moBar .bs');
   return { page, errors, posts };
 }
 
 for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844]]) {
-  test(`carga sin errores a ${w}px y muestra la barra del budget`, async t => {
+  test(`carga sin errores a ${w}px y muestra las cifras del budget`, async t => {
     const { page, errors } = await open(t, { width: w, height: h });
-    const labels = await page.locator('.ann .an').allInnerTexts();
+    const labels = await page.locator('#moBar .bs').allInnerTexts();
     for (const k of ['USADO', 'RITMO', 'FUTUROS', 'LIBRE', 'BUDGET']) assert.ok(labels.some(l => l.toUpperCase().includes(k)), k);
-    assert.ok(!labels.some(l => /ganado|gastado|3,546|4,076|6,724/i.test(l)), 'la barra del detalle no repite lo de arriba');
+    assert.ok(!labels.some(l => /ganado|gastado|3,546|4,076|6,724/i.test(l)), 'el detalle no repite lo de arriba');
     assert.deepEqual(errors, []);
   });
 }
@@ -112,26 +112,22 @@ test('resumen: Ganado y Gastado se ven sin abrir el detalle y cada uno abre el s
   }
 });
 
-test('las etiquetas de la barra no se pisan', async t => {
-  const { page } = await open(t, { width: 1440, height: 900 });
-  const boxes = await page.$$eval('.ann', rows => rows.map(r => [...r.querySelectorAll('.an')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })));
-  for (const row of boxes) for (let i = 0; i < row.length; i++) for (let j = i + 1; j < row.length; j++) {
-    const [a, b] = [row[i], row[j]];
-    const overlap = a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
-    assert.equal(overlap, false, `etiquetas ${i} y ${j} se pisan`);
+test('las cifras del detalle van en una fila, sin cortarse ni pisarse', async t => {
+  for (const [w, h] of [[2560, 1300], [1440, 900], [390, 844], [320, 700]]) {
+    const { page } = await open(t, { width: w, height: h });
+    await page.waitForTimeout(900);
+    const c = await page.$$eval('#moBar .bs', els => els.map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, cut: e.scrollWidth > e.clientWidth + 1 }; }));
+    assert.equal(c.length, 5);
+    c.forEach((x, i) => { assert.equal(x.cut, false, w + 'px: cifra ' + i + ' cortada'); if (i) assert.ok(Math.abs(x.t - c[0].t) < 1 && x.l >= c[i - 1].r - 1, 'en fila'); });
   }
 });
 
-test('Tab recorre la barra de izquierda a derecha y cada etiqueta abre su propio detalle', async t => {
+test('cada cifra del detalle se abre con el teclado', async t => {
   const { page } = await open(t);
-  const kinds = await page.$$eval('#annTop .an, #annBot .an', els => els.map(e => e.dataset.detail));
-  for (const row of ['#annTop', '#annBot']) {
-    const xs = await page.$$eval(row + ' .an', els => els.map(e => e.getBoundingClientRect().left));
-    assert.deepEqual(xs, [...xs].sort((a, b) => a - b), row + ' en orden visual');
-  }
+  const kinds = await page.$$eval('#moBar .bs', els => els.map(e => e.dataset.detail));
   assert.equal(new Set(kinds).size, kinds.length, 'cada etiqueta tiene su detalle');
   for (const k of kinds) {
-    await page.locator(`.an[data-detail="${k}"]`).focus();
+    await page.locator(`.bs[data-detail="${k}"]`).focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('#drawer:not([hidden])');
     assert.equal(await page.evaluate(() => document.getElementById('drawer').contains(document.activeElement)), true, k + ': foco dentro del panel');
@@ -143,7 +139,7 @@ test('Tab recorre la barra de izquierda a derecha y cada etiqueta abre su propio
 
 test('el detalle de Futuros lista cada futuro y separa los "quizá"', async t => {
   const { page } = await open(t);
-  await page.click('.an[data-detail="fut"]');
+  await page.click('.bs[data-detail="fut"]');
   const text = await page.locator('#drawer').innerText();
   for (const n of ['A1 moto', 'arnona', 'quizá']) assert.match(text, new RegExp(n));
 });
@@ -230,7 +226,7 @@ test('móvil: tocar una app la abre en el mismo toque (el enlace no se frena esp
 
 test('los cajones enlazan a Caja con el filtro que corresponde', async t => {
   const { page, errors } = await open(t, { width: 1440, height: 900 });
-  await page.click('.an[data-detail="spent"]');
+  await page.click('.bs[data-detail="spent"]');
   await page.waitForSelector('#drawer:not([hidden]) a.cjfoot');
   const foot = new URL(await page.getAttribute('#drawer a.cjfoot', 'href'));
   assert.equal(foot.searchParams.get('p'), 'caja');
@@ -243,7 +239,7 @@ test('los cajones enlazan a Caja con el filtro que corresponde', async t => {
     assert.equal(await cat.getAttribute('target'), '_blank');
   }
   await page.keyboard.press('Escape');
-  await page.click('.an[data-detail="fut"]');
+  await page.click('.bs[data-detail="fut"]');
   await page.waitForSelector('#drawer:not([hidden]) a.cjfoot');
   assert.equal(new URL(await page.getAttribute('#drawer a.cjfoot', 'href')).searchParams.get('t'), 'fut');
   assert.deepEqual(errors, []);
