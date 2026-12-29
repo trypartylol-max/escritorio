@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Event Scorecard vuelve al dock
+- Event Scorecard sale de la carpeta «Más» y vuelve a su sección Forms. En la carpeta quedan netaudit, Torre de Control y Libro Mayor.
+
 ## 2026-12-29 — Carpeta «Más» en el dock
 - Como en el celular: netaudit, Event Scorecard, Torre de Control y Libro Mayor van dentro de una carpeta «Más» al final del dock. Al tocarla se abre una ventana chica con sus íconos; se cierra con Esc, tocando afuera o al abrir una app. Las apps de la carpeta llevan `f: 1` en `BUILTIN`. Los atajos 1-9 solo cuentan las apps sueltas; ⌘K sigue encontrando todas.
 

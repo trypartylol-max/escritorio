@@ -168,14 +168,14 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
   await page.goto(base);
   await page.waitForSelector('#apps .app');
-  assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'OTROS']);
+  assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'FORMS', 'OTROS']);
   const names = await page.locator('#apps .app .nm').allInnerTexts();
   assert.deepEqual(names.slice(0, 3), ['Cocina', 'Coach', 'Prueba']);
   assert.deepEqual(names.slice(-1), ['Más'], 'la carpeta va al final del dock');
-  assert.ok(!names.includes('netaudit') && !names.includes('WiFi Doctor'));
-  assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Event Scorecard', 'Torre de Control', 'Libro Mayor']);
+  assert.ok(names.includes('Event Scorecard') && !names.includes('netaudit') && !names.includes('WiFi Doctor'));
+  assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Torre de Control', 'Libro Mayor']);
   assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 8, 'ocho apps con ícono propio');
-  assert.equal(await page.locator('#foldBtn .fmini img').count(), 4, 'la carpeta muestra sus cuatro íconos');
+  assert.equal(await page.locator('#foldBtn .fmini img').count(), 3, 'la carpeta muestra sus tres íconos');
   await page.waitForFunction(() => [...document.querySelectorAll('#apps .ic img')].every(e => e.complete && e.naturalWidth > 0));
   if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });
 });

@@ -21,7 +21,7 @@ const BUILTIN = [
   { s: 'Sistema', n: 'netaudit', f: 1, img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
   { s: 'Sistema', n: 'SHAAH local', img: './icons/shaah.png', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
   // Forms
-  { s: 'Forms', n: 'Event Scorecard', f: 1, img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
+  { s: 'Forms', n: 'Event Scorecard', img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
   // Otros: casi no se usan, quedan al fondo
   { s: 'Otros', n: 'Torre de Control', f: 1, img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
   { s: 'Otros', n: 'Libro Mayor', f: 1, img: './icons/libro.png', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
@@ -815,7 +815,7 @@ function renderApps() {
     return '<div class="dsec">' + sec + '</div><div class="dgrid">' + items.map(a => { n++; return appTile(a, n - 1, n <= 9); }).join('') + (withFold ? foldTile(fold) : '') + '</div>';
   }).join('');
   $('foldGrid').innerHTML = fold.map((a, k) => appTile(a, dockN + k, false)).join('');
-  $('foldGrid').style.setProperty('--fc', fold.length > 4 ? 3 : 2);
+  $('foldGrid').style.setProperty('--fc', fold.length === 4 ? 2 : Math.min(3, fold.length));
   document.querySelectorAll('.app .del').forEach(b => b.onclick = e => { e.preventDefault(); custom.splice(+b.dataset.k, 1); set(LS.apps, custom); renderApps(); });
 }
 
