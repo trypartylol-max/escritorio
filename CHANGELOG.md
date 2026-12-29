@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Carpeta «Más» en el dock
+- Como en el celular: netaudit, Event Scorecard, Torre de Control y Libro Mayor van dentro de una carpeta «Más» al final del dock. Al tocarla se abre una ventana chica con sus íconos; se cierra con Esc, tocando afuera o al abrir una app. Las apps de la carpeta llevan `f: 1` en `BUILTIN`. Los atajos 1-9 solo cuentan las apps sueltas; ⌘K sigue encontrando todas.
+
 ## 2026-12-29 — Fijados debajo de Vouchers
 - La tarjeta «Fijados» pasa a la columna derecha, justo debajo de «Vouchers» (antes iba debajo de «Próximos días»).
 

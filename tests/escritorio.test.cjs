@@ -168,12 +168,14 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
   await page.goto(base);
   await page.waitForSelector('#apps .app');
-  assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'FORMS', 'OTROS']);
+  assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'OTROS']);
   const names = await page.locator('#apps .app .nm').allInnerTexts();
   assert.deepEqual(names.slice(0, 3), ['Cocina', 'Coach', 'Prueba']);
-  assert.deepEqual(names.slice(-2), ['Torre de Control', 'Libro Mayor']);
-  assert.ok(names.includes('netaudit') && !names.includes('WiFi Doctor'));
-  assert.equal(await page.locator('#apps .app .ic img').count(), 8, 'ocho apps con ícono propio');
+  assert.deepEqual(names.slice(-1), ['Más'], 'la carpeta va al final del dock');
+  assert.ok(!names.includes('netaudit') && !names.includes('WiFi Doctor'));
+  assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Event Scorecard', 'Torre de Control', 'Libro Mayor']);
+  assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 8, 'ocho apps con ícono propio');
+  assert.equal(await page.locator('#foldBtn .fmini img').count(), 4, 'la carpeta muestra sus cuatro íconos');
   await page.waitForFunction(() => [...document.querySelectorAll('#apps .ic img')].every(e => e.complete && e.naturalWidth > 0));
   if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });
 });
@@ -197,6 +199,25 @@ test('abrir una app: anima el ícono y después abre la URL; con «reducir movim
     assert.ok(page.url().includes('/escritorio/'), 'esta pestaña se queda en el Escritorio');
     assert.deepEqual(errors, []);
   }
+});
+
+test('carpeta del dock: se abre, abre una app de adentro y se cierra con Esc o tocando afuera', async t => {
+  const { page, errors } = await open(t, { width: 1440, height: 900 }, { motion: false });
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+  assert.equal(await page.locator('#foldOv').isVisible(), false);
+  await page.locator('#foldBtn').click();
+  await page.waitForSelector('#foldOv:not([hidden])');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#foldOv', { state: 'hidden' });
+  await page.locator('#foldBtn').click();
+  await page.mouse.click(5, 5);
+  await page.waitForSelector('#foldOv', { state: 'hidden' });
+  await page.locator('#foldBtn').click();
+  await page.locator('#foldGrid .app', { hasText: 'Torre de Control' }).click();
+  await page.waitForFunction(() => window.__opened.length === 1);
+  assert.deepEqual(await page.evaluate(() => window.__opened), ['https://trypartylol-max.github.io/shaah/control/']);
+  await page.waitForSelector('#foldOv', { state: 'hidden' });
+  assert.deepEqual(errors, []);
 });
 
 test('móvil: tocar una app la abre en el mismo toque (el enlace no se frena esperando la animación)', async t => {

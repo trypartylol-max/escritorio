@@ -9,6 +9,8 @@ const cajaA = (o, label) => '<a class="cj" href="' + cajaUrl(o) + '" target="_bl
 const LS = { proj: 'esc-proj-v1', key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
 const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms', 'Otros'];
 const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
+/* f: 1 = va dentro de la carpeta del dock (FOLDER), como en el celular */
+const FOLDER = 'Más';
 const BUILTIN = [
   // Diario: lo que se abre casi todos los días
   { s: 'Diario', n: 'Cocina', img: './icons/cocina.png', i: '🍳', c: '#2a1f14', u: 'https://trypartylol-max.github.io/cocina/' },
@@ -16,13 +18,13 @@ const BUILTIN = [
   // Dinero
   { s: 'Dinero', n: 'Caja', img: './icons/caja.png', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
   // Sistema: casa y desarrollo
-  { s: 'Sistema', n: 'netaudit', img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
+  { s: 'Sistema', n: 'netaudit', f: 1, img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
   { s: 'Sistema', n: 'SHAAH local', img: './icons/shaah.png', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
   // Forms
-  { s: 'Forms', n: 'Event Scorecard', img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
+  { s: 'Forms', n: 'Event Scorecard', f: 1, img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
   // Otros: casi no se usan, quedan al fondo
-  { s: 'Otros', n: 'Torre de Control', img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
-  { s: 'Otros', n: 'Libro Mayor', img: './icons/libro.png', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
+  { s: 'Otros', n: 'Torre de Control', f: 1, img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
+  { s: 'Otros', n: 'Libro Mayor', f: 1, img: './icons/libro.png', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -798,18 +800,44 @@ try { if (matchMedia('(hover: none)').matches) $('aCom').placeholder = 'Dónde /
 /* ---------- apps ---------- */
 function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
 const icon = a => a.img ? '<img src="' + esc(a.img) + '" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.f))" data-f="' + esc(a.i || a.n[0]) + '">' : esc(a.i || a.n[0]);
-function shownApps() { const all = allApps(); return SECTIONS.flatMap(sec => all.filter(a => a.s === sec)); }
+function shownApps() { const all = allApps(); return SECTIONS.flatMap(sec => all.filter(a => a.s === sec && !a.f)).concat(all.filter(a => a.f)); }
+let dockN = 0;   // apps sueltas del dock; las de la carpeta van después (los atajos 1-9 solo cuentan las sueltas)
+const appTile = (a, i, kb) => '<a class="app" data-i="' + i + '" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic' + (a.img ? ' img' : '') + '" style="--c:' + esc(a.c || '#1a1e25') + '">' + icon(a) + '</span><span class="nm">' + esc(a.n) + '</span>' + (kb ? '<span class="kb">' + (i + 1) + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
+const foldTile = L => '<button type="button" class="app fold" id="foldBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Abrir la carpeta ' + esc(FOLDER) + '"><span class="ic fic"><span class="fmini">' +
+  L.slice(0, 4).map(a => '<i style="--c:' + esc(a.c || '#1a1e25') + '">' + (a.img ? '<img src="' + esc(a.img) + '" alt="">' : esc(a.i || a.n[0])) + '</i>').join('') + '</span></span><span class="nm">' + esc(FOLDER) + '</span></button>';
 function renderApps() {
   let n = 0;
-  const all = shownApps();
+  const all = shownApps(), fold = all.filter(a => a.f), last = SECTIONS[SECTIONS.length - 1];
+  dockN = all.length - fold.length;
   $('apps').innerHTML = SECTIONS.map(sec => {
-    const items = all.filter(a => a.s === sec); if (!items.length) return '';
-    return '<div class="dsec">' + sec + '</div><div class="dgrid">' + items.map(a => {
-      n++;
-      return '<a class="app" data-i="' + (n - 1) + '" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ic' + (a.img ? ' img' : '') + '" style="--c:' + esc(a.c || '#1a1e25') + '">' + icon(a) + '</span><span class="nm">' + esc(a.n) + '</span>' + (n <= 9 ? '<span class="kb">' + n + '</span>' : '') + (a.k !== undefined ? '<button type="button" class="del" data-k="' + a.k + '" aria-label="Quitar ' + esc(a.n) + '">✕</button>' : '') + '</a>';
-    }).join('') + '</div>';
+    const items = all.filter(a => a.s === sec && !a.f), withFold = fold.length && sec === last;
+    if (!items.length && !withFold) return '';
+    return '<div class="dsec">' + sec + '</div><div class="dgrid">' + items.map(a => { n++; return appTile(a, n - 1, n <= 9); }).join('') + (withFold ? foldTile(fold) : '') + '</div>';
   }).join('');
+  $('foldGrid').innerHTML = fold.map((a, k) => appTile(a, dockN + k, false)).join('');
+  $('foldGrid').style.setProperty('--fc', fold.length > 4 ? 3 : 2);
   document.querySelectorAll('.app .del').forEach(b => b.onclick = e => { e.preventDefault(); custom.splice(+b.dataset.k, 1); set(LS.apps, custom); renderApps(); });
+}
+
+/* ---------- carpeta del dock (como en el celular) ---------- */
+let foldFrom = null;
+function foldOpen(btn) {
+  foldFrom = btn || null;
+  $('foldOv').hidden = false;
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  const box = $('foldBox');
+  if (btn && box.animate && !reduceMotion()) {
+    const a = btn.querySelector('.ic').getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  const f = $('foldGrid').querySelector('.app'); if (f) f.focus({ preventScroll: true });
+}
+function foldClose() {
+  if ($('foldOv').hidden) return;
+  $('foldOv').hidden = true;
+  const b = $('foldBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+  if (foldFrom && document.contains(foldFrom)) foldFrom.focus({ preventScroll: true });
+  foldFrom = null;
 }
 
 /* ---------- documentos fijados (lista en fijados.js) ---------- */
@@ -898,7 +926,7 @@ function openApp(a) {
 }
 function launch(i) {
   const a = shownApps()[i]; if (!a) return;
-  const ic = document.querySelector('#apps .app[data-i="' + i + '"] .ic');
+  const ic = document.querySelector('.app[data-i="' + i + '"] .ic');
   if (!ic || reduceMotion() || !ic.animate || document.querySelector('.launch')) { openApp(a); return; }
   const r = ic.getBoundingClientRect(), W = innerWidth, H = innerHeight;
   const fx = document.createElement('div');
@@ -927,16 +955,24 @@ function launch(i) {
 // y el ícono solo hace el gesto de pulsar.
 const touchUI = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } };
 function press(i) {
-  const ic = document.querySelector('#apps .app[data-i="' + i + '"] .ic');
+  const ic = document.querySelector('.app[data-i="' + i + '"] .ic');
   if (ic && ic.animate && !reduceMotion()) ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
-$('apps').addEventListener('click', e => {
+function appClick(e) {
   const el = e.target.closest('a.app');
   if (!el || e.target.closest('.del') || document.body.classList.contains('editing')) return;
+  const inFold = !!el.closest('#foldOv');
+  if (inFold) setTimeout(foldClose, 0);   // la carpeta se cierra al abrir una de sus apps
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // ⌘-clic: abre en segundo plano, sin animación
   if (touchUI()) { press(+el.dataset.i); return; }
   e.preventDefault(); launch(+el.dataset.i);
+}
+$('apps').addEventListener('click', e => {
+  const fb = e.target.closest('#foldBtn');
+  if (fb) { e.preventDefault(); $('foldOv').hidden ? foldOpen(fb) : foldClose(); return; }
+  appClick(e);
 });
+$('foldOv').addEventListener('click', e => { if (e.target === $('foldOv')) { foldClose(); return; } appClick(e); });
 $('fSec').innerHTML = SECTIONS.map(s => '<option>' + s + '</option>').join('');
 $('addApp').onclick = () => { $('appModal').hidden = false; $('fName').focus(); };
 $('fCancel').onclick = () => { $('appModal').hidden = true; };
@@ -1003,7 +1039,7 @@ $('pal').addEventListener('click', e => { if (e.target === $('pal')) palClose();
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('pal').hidden ? palOpen() : palClose(); return; }
   if (!$('focus').hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); fGo(fIdx() + (e.key === 'ArrowRight' ? 1 : -1)); return; }
-  if (e.key === 'Escape') { pjClose(); evClose(); palClose(); closeDrawer(); setFocus(false); $('appModal').hidden = true; return; }
+  if (e.key === 'Escape') { foldClose(); pjClose(); evClose(); palClose(); closeDrawer(); setFocus(false); $('appModal').hidden = true; return; }
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -1012,7 +1048,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'f') setFocus($('focus').hidden);
   else if (k === 'r') load(true);
   else if (k === 'e') { e.preventDefault(); evOpen(); }
-  else if (/^[1-9]$/.test(k)) launch(+k - 1);
+  else if (/^[1-9]$/.test(k) && +k <= dockN) launch(+k - 1);
 });
 
 /* ---------- configuración inicial ---------- */
