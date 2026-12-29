@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Panel «Tus proyectos» más grande
+- La ventana flotante del panel es más ancha y más alta, y su letra e íconos son más grandes, en la compu y en el celular.
+
 ## 2026-12-29 — Agencia de viajes
 - Nueva app en el dock (sección Otros) con su ícono «KV» (`icons/kosher.png`, copiado de su repo). En «Tus proyectos» va en En construcción (id `kosher`).
 
