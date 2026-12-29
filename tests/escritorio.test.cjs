@@ -171,10 +171,11 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'FORMS', 'OTROS']);
   const names = await page.locator('#apps .app .nm').allInnerTexts();
   assert.deepEqual(names.slice(0, 3), ['Cocina', 'Coach', 'Prueba']);
+  assert.ok(names.includes('Radar'), 'Radar en el dock');
   assert.deepEqual(names.slice(-1), ['Más'], 'la carpeta va al final del dock');
   assert.ok(names.includes('Event Scorecard') && !names.includes('netaudit') && !names.includes('WiFi Doctor'));
   assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Torre de Control', 'Libro Mayor']);
-  assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 8, 'ocho apps con ícono propio');
+  assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 9, 'nueve apps con ícono propio');
   assert.equal(await page.locator('#foldBtn .fmini img').count(), 3, 'la carpeta muestra sus tres íconos');
   await page.waitForFunction(() => [...document.querySelectorAll('#apps .ic img')].every(e => e.complete && e.naturalWidth > 0));
   if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });
@@ -299,6 +300,7 @@ test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel 
     await page.waitForSelector('#pjx:not([hidden]) .pjr');
     const rows = await page.$$eval('.pjr summary b', els => els.map(e => e.textContent));
     assert.deepEqual(rows, ['SHAAH', 'Escritorio', 'Nuevo']);
+    assert.deepEqual(await page.$$eval('.pjg', els => els.map(e => e.firstChild.textContent)), ['En uso', 'Otros'], 'agrupado por estado');
     await page.waitForFunction(() => [...document.querySelectorAll('img.pji')].every(i => i.complete));
     assert.deepEqual(await page.$$eval('img.pji', els => els.map(e => [e.getAttribute('src'), e.naturalWidth > 0])), [['./icons/shaah.png', true], ['./icon-180.png', true]]);
     assert.equal(await page.getAttribute('i.pji', 'data-l'), 'N', 'sin icono: la inicial');

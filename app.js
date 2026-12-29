@@ -17,6 +17,7 @@ const BUILTIN = [
   { s: 'Diario', n: 'Coach', img: './icons/coach.png', i: '🤸', c: '#1b2430', u: 'https://trypartylol-max.github.io/coach/' },
   // Dinero
   { s: 'Dinero', n: 'Caja', img: './icons/caja.png', i: '₪', c: '#142a22', u: PRIV + '?p=caja' },
+  { s: 'Dinero', n: 'Radar', img: './icons/radar.svg', i: '◎', c: '#123c34', u: 'https://radar.dafhq.com/' },
   // Sistema: casa y desarrollo
   { s: 'Sistema', n: 'netaudit', f: 1, img: './icons/netaudit.png', i: '📡', c: '#13232e', u: 'https://homecloud.taild07c37.ts.net:8445/' },
   { s: 'Sistema', n: 'SHAAH local', img: './icons/shaah.png', i: '⌂', c: '#16202a', u: 'http://localhost:8080/' },
@@ -878,7 +879,9 @@ async function loadProyectos() {
   } catch (e) {}
 }
 // icono de cada proyecto por su id en la tabla; uno sin icono muestra su inicial
-const PJ_ICON = { shaah: 'shaah.png', coach: 'coach.png', cocina: 'cocina.png', plata: 'caja.png', apagon: 'apagon.svg', cartucho: 'cartucho.png', netaudit: 'netaudit.png', torre: 'control.png', doctor: 'doctor.svg', dafhq: 'dafhq.png' };
+const PJ_ICON = { shaah: 'shaah.png', coach: 'coach.png', cocina: 'cocina.png', plata: 'caja.png', apagon: 'apagon.svg', cartucho: 'cartucho.png', netaudit: 'netaudit.png', torre: 'control.png', doctor: 'doctor.svg', dafhq: 'dafhq.png', motonoise: 'motonoise.png', radar: 'radar.svg' };
+// grupos del panel por estado, igual que en Homecloud (el orden de cada lista es el orden en pantalla; un id nuevo cae en «Otros»)
+const PJ_GROUPS = [['En uso', ['shaah', 'plata', 'escritorio', 'dafhq', 'cocina', 'radar']], ['En construcción', ['netaudit', 'coach', 'cartucho', 'doctor']], ['En pausa', ['motonoise', 'torre', 'apagon']]];
 const pjIcon = x => {
   const src = x.id === 'escritorio' ? './icon-180.png' : Object.hasOwn(PJ_ICON, x.id) ? './icons/' + PJ_ICON[x.id] : '';
   return src ? '<img class="pji" src="' + src + '" alt="">' : '<i class="pji" aria-hidden="true" data-l="' + esc(String(x.nombre || '?').trim().charAt(0).toUpperCase()) + '"></i>';
@@ -888,7 +891,10 @@ function pjRender() {
   const n = R.filter(pjTodo).length;
   $('pjxN').hidden = !n; $('pjxN').textContent = n + (n === 1 ? ' te toca' : ' te tocan');
   $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
-  $('pjxList').innerHTML = R.length ? R.map((x, i) => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span>' + esc(x.nombre) + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>').join('')
+  const row = x => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span>' + esc(x.nombre) + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>';
+  const known = new Set(PJ_GROUPS.flatMap(g => g[1]));
+  const groups = PJ_GROUPS.map(([t, ids]) => [t, ids.map(id => R.find(x => x.id === id)).filter(Boolean)]).concat([['Otros', R.filter(x => !known.has(x.id))]]).filter(g => g[1].length);
+  $('pjxList').innerHTML = R.length ? groups.map(([t, L]) => '<h3 class="pjg">' + esc(t) + '<small>' + L.length + '</small></h3>' + L.map(row).join('')).join('')
     : '<p class="muted">' + (sb ? 'Entra con Google en este dispositivo para ver el estado en vivo.' : 'No pude cargar el estado.') + '</p>';
 }
 let pjFrom = null;

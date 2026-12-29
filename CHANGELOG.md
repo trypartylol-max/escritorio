@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-29 — «Tus proyectos» por estado, Radar en el dock
+- El panel en vivo se agrupa por estado como en Homecloud: En uso, En construcción y En pausa (`PJ_GROUPS` en `app.js`; un id nuevo cae en «Otros»).
+- Íconos nuevos en el panel para MotoNoise y Radar. Radar entra al dock en Dinero con su ícono (`icons/radar.svg`, hecho con el logo de la página de Radar).
+
 ## 2026-12-29 — Event Scorecard vuelve al dock
 - Event Scorecard sale de la carpeta «Más» y vuelve a su sección Forms. En la carpeta quedan netaudit, Torre de Control y Libro Mayor.
 

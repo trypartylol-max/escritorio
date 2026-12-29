@@ -620,3 +620,9 @@ i.pji::before{content:attr(data-l)}
 .fgrid{display:grid;grid-template-columns:repeat(var(--fc,2),150px);gap:22px 12px;justify-content:center}
 @media(min-width:761px) and (max-height:1150px){.app .ic.fic{padding:9px}.fmini{gap:4px}.fmini i{border-radius:5px}.fgrid{grid-template-columns:repeat(var(--fc,2),120px)}}
 @media(max-width:760px){.app .ic.fic{padding:7px}.fmini{gap:3px}.fmini i{border-radius:4px;font-size:8px}.fgrid{grid-template-columns:repeat(var(--fc,2),88px);gap:18px 10px}.fov .app{width:88px}.fov .app .ic{width:64px;height:64px;border-radius:18px;font-size:28px}.fov .app span.nm{max-width:88px}}
+
+/* panel «Tus proyectos»: títulos de grupo por estado */
+.pjg{display:flex;align-items:baseline;gap:8px;margin:22px 10px 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--dim)}
+.pjg:first-child{margin-top:4px}
+.pjg small{font-size:11px;color:var(--faint);letter-spacing:0}
+.pjg+.pjr{border-top:0}
