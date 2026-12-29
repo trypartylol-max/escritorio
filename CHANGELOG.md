@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Última vez que se trabajó en cada proyecto
+- Debajo del nombre de cada proyecto en «Tus proyectos» se ve cuándo se actualizó su fila por última vez (`updated_at`), en días de Israel: «hoy», «ayer», «hace N días» o la fecha.
+
 ## 2026-12-29 — Panel «Tus proyectos» más grande
 - La ventana flotante del panel es más ancha y más alta, y su letra e íconos son más grandes, en la compu y en el celular.
 

@@ -891,12 +891,20 @@ const pjIcon = x => {
   const src = x.id === 'escritorio' ? './icon-180.png' : Object.hasOwn(PJ_ICON, x.id) ? './icons/' + PJ_ICON[x.id] : '';
   return src ? '<img class="pji" src="' + src + '" alt="">' : '<i class="pji" aria-hidden="true" data-l="' + esc(String(x.nombre || '?').trim().charAt(0).toUpperCase()) + '"></i>';
 };
+// cuándo se trabajó por última vez en un proyecto (updated_at de su fila), contado en días de Israel
+const ilDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d);
+function pjWhen(s) {
+  const t = Date.parse(s); if (!t) return '';
+  const n = Math.round((Date.parse(ilDay(new Date()) + 'T00:00Z') - Date.parse(ilDay(new Date(t)) + 'T00:00Z')) / 864e5);
+  if (n <= 0) return 'hoy'; if (n === 1) return 'ayer'; if (n < 7) return 'hace ' + n + ' días';
+  return new Intl.DateTimeFormat('es', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short' }).format(new Date(t)).replace('.', '');
+}
 function pjRender() {
   const R = (PJ && PJ.rows) || [];
   const n = R.filter(pjTodo).length;
   $('pjxN').hidden = !n; $('pjxN').textContent = n + (n === 1 ? ' te toca' : ' te tocan');
   $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
-  const row = x => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span>' + esc(x.nombre) + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>';
+  const row = x => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span class="pjt"><span>' + esc(x.nombre) + '</span>' + (pjWhen(x.updated_at) ? '<small class="pjw" title="Última vez que se trabajó en él">' + esc(pjWhen(x.updated_at)) + '</small>' : '') + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>';
   const known = new Set(PJ_GROUPS.flatMap(g => g[1]));
   const groups = PJ_GROUPS.map(([t, ids]) => [t, ids.map(id => R.find(x => x.id === id)).filter(Boolean)]).concat([['Otros', R.filter(x => !known.has(x.id))]]).filter(g => g[1].length);
   $('pjxList').innerHTML = R.length ? groups.map(([t, L]) => '<h3 class="pjg">' + esc(t) + '<small>' + L.length + '</small></h3>' + L.map(row).join('')).join('')

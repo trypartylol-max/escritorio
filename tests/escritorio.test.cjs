@@ -299,7 +299,8 @@ test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel 
     await page.waitForFunction(() => /1 te toca/.test(document.querySelector('.pin.live .v')?.textContent || ''));
     await page.click('.pin.live');
     await page.waitForSelector('#pjx:not([hidden]) .pjr');
-    const rows = await page.$$eval('.pjr summary b', els => els.map(e => e.textContent));
+    const rows = await page.$$eval('.pjr .pjt > span', els => els.map(e => e.textContent));
+    assert.equal(await page.locator('.pjr .pjw').first().innerText(), 'hoy', 'muestra cuándo se trabajó por última vez');
     assert.deepEqual(rows, ['SHAAH', 'Escritorio', 'Nuevo']);
     assert.deepEqual(await page.$$eval('.pjg', els => els.map(e => e.firstChild.textContent)), ['En uso', 'Otros'], 'agrupado por estado');
     await page.waitForFunction(() => [...document.querySelectorAll('img.pji')].every(i => i.complete));
