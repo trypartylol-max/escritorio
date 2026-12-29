@@ -849,12 +849,18 @@ async function loadProyectos() {
     renderPins(); if (!$('pjx').hidden) pjRender();
   } catch (e) {}
 }
+// icono de cada proyecto por su id en la tabla; uno sin icono muestra su inicial
+const PJ_ICON = { shaah: 'shaah.png', coach: 'coach.png', cocina: 'cocina.png', plata: 'caja.png', apagon: 'apagon.svg', cartucho: 'cartucho.png', netaudit: 'netaudit.png', torre: 'control.png', doctor: 'doctor.svg', dafhq: 'dafhq.png' };
+const pjIcon = x => {
+  const src = x.id === 'escritorio' ? './icon-180.png' : Object.hasOwn(PJ_ICON, x.id) ? './icons/' + PJ_ICON[x.id] : '';
+  return src ? '<img class="pji" src="' + src + '" alt="">' : '<i class="pji" aria-hidden="true" data-l="' + esc(String(x.nombre || '?').trim().charAt(0).toUpperCase()) + '"></i>';
+};
 function pjRender() {
   const R = (PJ && PJ.rows) || [];
   const n = R.filter(pjTodo).length;
   $('pjxN').hidden = !n; $('pjxN').textContent = n + (n === 1 ? ' te toca' : ' te tocan');
   $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
-  $('pjxList').innerHTML = R.length ? R.map((x, i) => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + esc(x.nombre) + '</b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>').join('')
+  $('pjxList').innerHTML = R.length ? R.map((x, i) => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span>' + esc(x.nombre) + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>').join('')
     : '<p class="muted">' + (sb ? 'Entra con Google en este dispositivo para ver el estado en vivo.' : 'No pude cargar el estado.') + '</p>';
 }
 let pjFrom = null;

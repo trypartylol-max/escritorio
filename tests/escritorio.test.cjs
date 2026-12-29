@@ -262,7 +262,8 @@ test('documentos fijados: la tarjeta lista los de fijados.js y ⌘K los abre', a
 // Sesión de Google simulada (la misma que deja SHAAH) y la tabla de proyectos simulada.
 const PROYECTOS = [
   { id: 'shaah', orden: 1, nombre: 'SHAAH', estado: 'Solo falta el dominio.', te_toca: 'Comprar el dominio', hago_yo: 'Conectarlo y publicar', updated_at: new Date(Date.now() - 5 * 60000).toISOString() },
-  { id: 'escritorio', orden: 2, nombre: 'Escritorio', estado: 'Al día.', te_toca: 'Nada', hago_yo: 'Cambios cuando los pidas', updated_at: new Date(Date.now() - 60 * 60000).toISOString() }
+  { id: 'escritorio', orden: 2, nombre: 'Escritorio', estado: 'Al día.', te_toca: 'Nada', hago_yo: 'Cambios cuando los pidas', updated_at: new Date(Date.now() - 60 * 60000).toISOString() },
+  { id: 'nuevo', orden: 3, nombre: 'Nuevo', estado: '', te_toca: 'Nada', hago_yo: '', updated_at: new Date(Date.now() - 60 * 60000).toISOString() }
 ];
 async function withSession(ctx, page) {
   await ctx.addInitScript(() => localStorage.setItem('sb-llpyxktcfubhmthqujpa-auth-token', JSON.stringify({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u', aud: 'authenticated', role: 'authenticated' } })));
@@ -276,7 +277,10 @@ test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel 
     await page.click('.pin.live');
     await page.waitForSelector('#pjx:not([hidden]) .pjr');
     const rows = await page.$$eval('.pjr summary b', els => els.map(e => e.textContent));
-    assert.deepEqual(rows, ['SHAAH', 'Escritorio']);
+    assert.deepEqual(rows, ['SHAAH', 'Escritorio', 'Nuevo']);
+    await page.waitForFunction(() => [...document.querySelectorAll('img.pji')].every(i => i.complete));
+    assert.deepEqual(await page.$$eval('img.pji', els => els.map(e => [e.getAttribute('src'), e.naturalWidth > 0])), [['./icons/shaah.png', true], ['./icon-180.png', true]]);
+    assert.equal(await page.getAttribute('i.pji', 'data-l'), 'N', 'sin icono: la inicial');
     assert.match(await page.locator('#pjxN').innerText(), /1 te toca/);
     assert.match(await page.getAttribute('#pjxDoc', 'href'), /^https:\/\/claude\.ai\//);
     const box = await page.locator('#pjxBox').boundingBox();

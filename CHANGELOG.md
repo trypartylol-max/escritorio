@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Iconos en «Tus proyectos»
+- Cada fila del panel en vivo muestra el icono de su app (`PJ_ICON` en `app.js`, por el id de la tabla). Un proyecto sin icono muestra su inicial.
+
 ## 2026-12-25 — Detalle sin barra
 - El detalle del budget ya no tiene barra: son las mismas cifras en una fila (Budget, Usado, Ritmo hoy, Futuros, Libre o «Te faltan»). Tocar cada una abre su detalle.
 
