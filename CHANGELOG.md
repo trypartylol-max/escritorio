@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Fijados debajo de Vouchers
+- La tarjeta «Fijados» pasa a la columna derecha, justo debajo de «Vouchers» (antes iba debajo de «Próximos días»).
+
 ## 2026-12-29 — Iconos en «Tus proyectos»
 - Cada fila del panel en vivo muestra el icono de su app (`PJ_ICON` en `app.js`, por el id de la tabla). Un proyecto sin icono muestra su inicial.
 
