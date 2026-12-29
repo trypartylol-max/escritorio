@@ -176,7 +176,7 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   assert.deepEqual(names.slice(-1), ['Más'], 'la carpeta va al final del dock');
   assert.ok(names.includes('Event Scorecard') && !names.includes('netaudit') && !names.includes('WiFi Doctor'));
   assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Torre de Control', 'Libro Mayor']);
-  assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 9, 'nueve apps con ícono propio');
+  assert.equal(await page.locator('#apps a.app .ic img').count() + await page.locator('#foldGrid .app .ic img').count(), 10, 'diez apps con ícono propio');
   assert.equal(await page.locator('#foldBtn .fmini img').count(), 3, 'la carpeta muestra sus tres íconos');
   await page.waitForFunction(() => [...document.querySelectorAll('#apps .ic img')].every(e => e.complete && e.naturalWidth > 0));
   if (process.env.SHOT) await page.locator('#apps').screenshot({ path: process.env.SHOT });

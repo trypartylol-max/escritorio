@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Agencia de viajes
+- Nueva app en el dock (sección Otros) con su ícono «KV» (`icons/kosher.png`, copiado de su repo). En «Tus proyectos» va en En construcción (id `kosher`).
+
 ## 2026-12-29 — Sin apps repetidas en el dock
 - Una app propia (botón +) que repite una incluida, por nombre o por enlace, ya no se muestra (`isDup` en `app.js`). No se borra: sigue guardada en el navegador.
 

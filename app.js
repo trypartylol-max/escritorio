@@ -24,6 +24,7 @@ const BUILTIN = [
   // Forms
   { s: 'Forms', n: 'Event Scorecard', img: './icons/scorecard.png', i: '🎪', c: '#2a2418', u: 'https://trypartylol-max.github.io/scorecard/' },
   // Otros: casi no se usan, quedan al fondo
+  { s: 'Otros', n: 'Agencia de viajes', img: './icons/kosher.png', i: '✈️', c: '#0f3d5e', u: 'https://kosher-viajes.trypartylol.workers.dev/' },
   { s: 'Otros', n: 'Torre de Control', f: 1, img: './icons/control.png', i: '🗼', c: '#1f1b2b', u: 'https://trypartylol-max.github.io/shaah/control/' },
   { s: 'Otros', n: 'Libro Mayor', f: 1, img: './icons/libro.png', i: '📒', c: '#2a2618', u: PRIV + '?p=libro' }
 ];
@@ -883,9 +884,9 @@ async function loadProyectos() {
   } catch (e) {}
 }
 // icono de cada proyecto por su id en la tabla; uno sin icono muestra su inicial
-const PJ_ICON = { shaah: 'shaah.png', coach: 'coach.png', cocina: 'cocina.png', plata: 'caja.png', apagon: 'apagon.svg', cartucho: 'cartucho.png', netaudit: 'netaudit.png', torre: 'control.png', doctor: 'doctor.svg', dafhq: 'dafhq.png', motonoise: 'motonoise.png', radar: 'radar.svg' };
+const PJ_ICON = { shaah: 'shaah.png', coach: 'coach.png', cocina: 'cocina.png', plata: 'caja.png', apagon: 'apagon.svg', cartucho: 'cartucho.png', netaudit: 'netaudit.png', torre: 'control.png', doctor: 'doctor.svg', dafhq: 'dafhq.png', motonoise: 'motonoise.png', radar: 'radar.svg', kosher: 'kosher.png' };
 // grupos del panel por estado, igual que en Homecloud (el orden de cada lista es el orden en pantalla; un id nuevo cae en «Otros»)
-const PJ_GROUPS = [['En uso', ['shaah', 'plata', 'escritorio', 'dafhq', 'cocina', 'radar']], ['En construcción', ['netaudit', 'coach', 'cartucho', 'doctor']], ['En pausa', ['motonoise', 'torre', 'apagon']]];
+const PJ_GROUPS = [['En uso', ['shaah', 'plata', 'escritorio', 'dafhq', 'cocina', 'radar']], ['En construcción', ['netaudit', 'coach', 'cartucho', 'doctor', 'kosher']], ['En pausa', ['motonoise', 'torre', 'apagon']]];
 const pjIcon = x => {
   const src = x.id === 'escritorio' ? './icon-180.png' : Object.hasOwn(PJ_ICON, x.id) ? './icons/' + PJ_ICON[x.id] : '';
   return src ? '<img class="pji" src="' + src + '" alt="">' : '<i class="pji" aria-hidden="true" data-l="' + esc(String(x.nombre || '?').trim().charAt(0).toUpperCase()) + '"></i>';
