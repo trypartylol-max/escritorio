@@ -302,6 +302,10 @@ test('Tus proyectos en Claude Duet: el fijado resume y al tocarlo abre el panel 
     const rows = await page.$$eval('.pjr .pjt > span', els => els.map(e => e.textContent));
     assert.equal(await page.locator('.pjr .pjw').first().innerText(), 'hoy', 'muestra cuándo se trabajó por última vez');
     assert.deepEqual(rows, ['SHAAH', 'Escritorio', 'Nuevo']);
+    await page.click('#pjxSort');
+    assert.match(await page.locator('#pjxSort').innerText(), /viejo primero/);
+    assert.deepEqual(await page.$$eval('.pjr .pjt > span', els => els.map(e => e.textContent)), ['Escritorio', 'SHAAH', 'Nuevo'], 'el más viejo primero, dentro de cada grupo');
+    await page.click('#pjxSort');
     assert.deepEqual(await page.$$eval('.pjg', els => els.map(e => e.firstChild.textContent)), ['En uso', 'Otros'], 'agrupado por estado');
     await page.waitForFunction(() => [...document.querySelectorAll('img.pji')].every(i => i.complete));
     assert.deepEqual(await page.$$eval('img.pji', els => els.map(e => [e.getAttribute('src'), e.naturalWidth > 0])), [['./icons/shaah.png', true], ['./icon-180.png', true]]);

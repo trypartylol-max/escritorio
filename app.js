@@ -6,7 +6,7 @@ const PRIV = 'https://script.google.com/macros/s/AKfycbz7uwOF4lhMMvCY0L_ttaWZ09B
 /* Abrir Caja ya filtrada (mes actual; t = real|fut|all, cat = categoría, q = texto) */
 const cajaUrl = (o = {}) => PRIV + '?p=caja&m=' + (new Date().getMonth() + 1) + Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => '&' + k + '=' + encodeURIComponent(v)).join('');
 const cajaA = (o, label) => '<a class="cj" href="' + cajaUrl(o) + '" target="_blank" rel="noopener" title="Ver sus movimientos en Caja">' + label + '</a>';
-const LS = { proj: 'esc-proj-v1', key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col' };
+const LS = { proj: 'esc-proj-v1', key: 'esc-key', cache: 'esc-cache-v1', queue: 'esc-queue-v1', priv: 'esc-priv', apps: 'hub-custom-v1', cmp: 'esc-cmp-open', agc: 'esc-ag-col', pjsort: 'esc-pj-sort' };
 const SECTIONS = ['Diario', 'Dinero', 'Sistema', 'Forms', 'Otros'];
 const OLD_SEC = { Apps: 'Diario' };   // apps propias guardadas con la sección vieja
 /* f: 1 = va dentro de la carpeta del dock (FOLDER), como en el celular */
@@ -906,7 +906,11 @@ function pjRender() {
   $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
   const row = x => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span class="pjt"><span>' + esc(x.nombre) + '</span>' + (pjWhen(x.updated_at) ? '<small class="pjw" title="Última vez que se trabajó en él">' + esc(pjWhen(x.updated_at)) + '</small>' : '') + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>';
   const known = new Set(PJ_GROUPS.flatMap(g => g[1]));
-  const groups = PJ_GROUPS.map(([t, ids]) => [t, ids.map(id => R.find(x => x.id === id)).filter(Boolean)]).concat([['Otros', R.filter(x => !known.has(x.id))]]).filter(g => g[1].length);
+  const old = get(LS.pjsort, 'new') === 'old', ts = x => Date.parse(x.updated_at) || 0;
+  const bySort = L => L.slice().sort((p, q) => old ? ts(p) - ts(q) : ts(q) - ts(p));   // dentro de cada grupo
+  $('pjxSort').textContent = old ? '↑ Más viejo primero' : '↓ Más reciente primero';
+  $('pjxSort').title = 'Cambiar el orden: ' + (old ? 'más reciente primero' : 'más viejo primero');
+  const groups = PJ_GROUPS.map(([t, ids]) => [t, bySort(ids.map(id => R.find(x => x.id === id)).filter(Boolean))]).concat([['Otros', bySort(R.filter(x => !known.has(x.id)))]]).filter(g => g[1].length);
   $('pjxList').innerHTML = R.length ? groups.map(([t, L]) => '<h3 class="pjg">' + esc(t) + '<small>' + L.length + '</small></h3>' + L.map(row).join('')).join('')
     : '<p class="muted">' + (sb ? 'Entra con Google en este dispositivo para ver el estado en vivo.' : 'No pude cargar el estado.') + '</p>';
 }
@@ -931,6 +935,7 @@ function pjClose() {
   pjFrom = null;
 }
 $('pjxX').onclick = pjClose;
+$('pjxSort').onclick = () => { set(LS.pjsort, get(LS.pjsort, 'new') === 'old' ? 'new' : 'old'); pjRender(); };
 $('pjx').addEventListener('click', e => { if (e.target === $('pjx')) pjClose(); });
 setInterval(() => { if (!document.hidden) loadProyectos(); }, 2 * 60 * 1000);
 

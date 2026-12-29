@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 2026-12-29 — Ordenar «Tus proyectos» y Fijados arriba
+- Botón en el panel para ordenar por la última vez que se trabajó: más reciente primero o más viejo primero, dentro de cada grupo. Recuerda la elección en este navegador (`esc-pj-sort`).
+- «Fijados» sube: debajo de los anillos de SHAAH y arriba de «Vouchers».
+
 ## 2026-12-29 — Última vez que se trabajó en cada proyecto
 - Debajo del nombre de cada proyecto en «Tus proyectos» se ve cuándo se actualizó su fila por última vez (`updated_at`), en días de Israel: «hoy», «ayer», «hace N días» o la fecha.
 
