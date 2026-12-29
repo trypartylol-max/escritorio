@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-29 — Sin apps repetidas en el dock
+- Una app propia (botón +) que repite una incluida, por nombre o por enlace, ya no se muestra (`isDup` en `app.js`). No se borra: sigue guardada en el navegador.
+
 ## 2026-12-29 — «Tus proyectos» por estado, Radar en el dock
 - El panel en vivo se agrupa por estado como en Homecloud: En uso, En construcción y En pausa (`PJ_GROUPS` en `app.js`; un id nuevo cae en «Otros»).
 - Íconos nuevos en el panel para MotoNoise y Radar. Radar entra al dock en Dinero con su ícono (`icons/radar.svg`, hecho con el logo de la página de Radar).

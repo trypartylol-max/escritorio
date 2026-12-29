@@ -799,7 +799,11 @@ $('focusX').onclick = () => setFocus(false);
 try { if (matchMedia('(hover: none)').matches) $('aCom').placeholder = 'Dónde / qué'; } catch (e) {}
 
 /* ---------- apps ---------- */
-function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] }))); }
+// Una app propia (botón +) que repite una incluida (mismo nombre o mismo enlace) no se muestra; sigue guardada.
+const normU = u => String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+const normN = n => String(n || '').trim().toLowerCase();
+const isDup = x => BUILTIN.some(b => normU(b.u) === normU(x.u) || normN(b.n) === normN(x.n));
+function allApps() { return BUILTIN.concat(custom.map((x, k) => Object.assign({}, x, { k }, SECTIONS.includes(x.s) ? {} : { s: OLD_SEC[x.s] || SECTIONS[0] })).filter(x => !isDup(x))); }
 const icon = a => a.img ? '<img src="' + esc(a.img) + '" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.f))" data-f="' + esc(a.i || a.n[0]) + '">' : esc(a.i || a.n[0]);
 function shownApps() { const all = allApps(); return SECTIONS.flatMap(sec => all.filter(a => a.s === sec && !a.f)).concat(all.filter(a => a.f)); }
 let dockN = 0;   // apps sueltas del dock; las de la carpeta van después (los atajos 1-9 solo cuentan las sueltas)

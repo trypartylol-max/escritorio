@@ -162,7 +162,7 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   const ctx = await browser.newContext({ viewport: { width: 2560, height: 1300 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   t.after(() => ctx.close());
   await ctx.addInitScript(() => { localStorage.setItem('esc-key', JSON.stringify('k'));
-    localStorage.setItem('hub-custom-v1', JSON.stringify([{ s: 'Apps', n: 'Prueba', u: 'https://example.com/', i: 'M' }])); });
+    localStorage.setItem('hub-custom-v1', JSON.stringify([{ s: 'Apps', n: 'Prueba', u: 'https://example.com/', i: 'M' }, { s: 'Dinero', n: 'radar', u: 'https://radar.dafhq.com', i: 'R' }])); });
   const page = await ctx.newPage();
   await page.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: DATA, agenda: [] }) }));
   await page.route(/supabase\.co|fonts\./, r => r.fulfill({ contentType: 'application/json', body: '[]' }));
@@ -171,7 +171,8 @@ test('panel de apps: secciones por uso, Coach incluida y apps propias viejas en 
   assert.deepEqual(await page.locator('#apps .dsec').allInnerTexts().then(a => a.map(x => x.toUpperCase())), ['DIARIO', 'DINERO', 'SISTEMA', 'FORMS', 'OTROS']);
   const names = await page.locator('#apps .app .nm').allInnerTexts();
   assert.deepEqual(names.slice(0, 3), ['Cocina', 'Coach', 'Prueba']);
-  assert.ok(names.includes('Radar'), 'Radar en el dock');
+  assert.equal(names.filter(n => n.toLowerCase() === 'radar').length, 1, 'una app propia que repite una incluida no se muestra');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('hub-custom-v1'))).length, 2, 'y sigue guardada');
   assert.deepEqual(names.slice(-1), ['Más'], 'la carpeta va al final del dock');
   assert.ok(names.includes('Event Scorecard') && !names.includes('netaudit') && !names.includes('WiFi Doctor'));
   assert.deepEqual(await page.locator('#foldGrid .app .nm').allInnerTexts(), ['netaudit', 'Torre de Control', 'Libro Mayor']);
