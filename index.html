@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
-<link rel="stylesheet" href="./app.css?v=1efa5028">
+<link rel="stylesheet" href="./app.css?v=8fe255ce">
 </head>
 <body>
 
@@ -136,7 +136,7 @@
 
 <div class="pjx" id="pjx" hidden role="dialog" aria-modal="true" aria-labelledby="pjxT">
   <div class="pjx-box" id="pjxBox">
-    <div class="pjx-hd"><h2 id="pjxT">Tus proyectos</h2><span class="pill bad" id="pjxN" hidden></span><span class="pjx-at" id="pjxAt"></span><button type="button" class="pjx-sort" id="pjxSort"></button><a class="pjx-doc" id="pjxDoc" target="_blank" rel="noopener">Documento ↗</a><button type="button" class="ibtn pjx-x" id="pjxX" aria-label="Cerrar">✕</button></div>
+    <div class="pjx-hd"><h2 id="pjxT">Tus proyectos</h2><span class="pill bad" id="pjxN" hidden></span><span class="pjx-at" id="pjxAt"></span><label class="sr" for="pjxSort">Ordenar proyectos</label><select class="pjx-sort" id="pjxSort" title="Ordenar o filtrar"><option value="estado">Por estado</option><option value="reciente">Más reciente primero</option><option value="viejo">Más viejo primero</option><option value="alfa">Alfabético</option><option value="aband">Abandonados (+2 semanas)</option></select><a class="pjx-doc" id="pjxDoc" target="_blank" rel="noopener">Documento ↗</a><button type="button" class="ibtn pjx-x" id="pjxX" aria-label="Cerrar">✕</button></div>
     <div class="pjx-cols" aria-hidden="true"><span>Proyecto</span><span>Te toca</span><span>Hago yo</span></div>
     <div class="pjx-list" id="pjxList"></div>
   </div>
@@ -147,6 +147,6 @@
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="./fijados.js?v=742bd144"></script>
 <script src="./evento.js?v=9c348668"></script>
-<script src="./app.js?v=d0176224"></script>
+<script src="./app.js?v=e9ce5fa9"></script>
 </body>
 </html>

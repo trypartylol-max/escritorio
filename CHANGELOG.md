@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-30 — Más formas de ordenar «Tus proyectos»
+- El botón de orden es ahora un menú: Por estado (los grupos En uso, En construcción, En pausa), Más reciente primero, Más viejo primero, Alfabético y Abandonados (sin tocar hace más de 2 semanas). Los cuatro últimos van en una sola lista. Se recuerda la elección (`esc-pj-sort`; los valores viejos new/old siguen valiendo).
+
 ## 2026-12-29 — Ordenar «Tus proyectos» y Fijados arriba
 - Botón en el panel para ordenar por la última vez que se trabajó: más reciente primero o más viejo primero, dentro de cada grupo. Recuerda la elección en este navegador (`esc-pj-sort`).
 - «Fijados» sube: debajo de los anillos de SHAAH y arriba de «Vouchers».

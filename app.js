@@ -899,6 +899,9 @@ function pjWhen(s) {
   if (n <= 0) return 'hoy'; if (n === 1) return 'ayer'; if (n < 7) return 'hace ' + n + ' días';
   return new Intl.DateTimeFormat('es', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short' }).format(new Date(t)).replace('.', '');
 }
+// cómo se ordena el panel: estado (grupos), reciente, viejo, alfa o aband (sin tocar hace más de 2 semanas); se recuerda en este navegador
+const PJ_MODES = ['estado', 'reciente', 'viejo', 'alfa', 'aband'];
+const pjMode = () => { const v = get(LS.pjsort, 'estado'); const m = { new: 'reciente', old: 'viejo' }[v] || v; return PJ_MODES.includes(m) ? m : 'estado'; };
 function pjRender() {
   const R = (PJ && PJ.rows) || [];
   const n = R.filter(pjTodo).length;
@@ -906,11 +909,15 @@ function pjRender() {
   $('pjxAt').innerHTML = R.length ? '<i class="ldot"></i>' + esc('actualizado ' + agoTxt(pjLast())) : '';
   const row = x => '<details class="pjr' + (pjTodo(x) ? '' : ' free') + '"><summary><b>' + pjIcon(x) + '<span class="pjt"><span>' + esc(x.nombre) + '</span>' + (pjWhen(x.updated_at) ? '<small class="pjw" title="Última vez que se trabajó en él">' + esc(pjWhen(x.updated_at)) + '</small>' : '') + '</span></b><span class="tt">' + esc(pjTodo(x) ? x.te_toca : 'Nada') + '</span><span class="hy">' + esc(x.hago_yo || '—') + '</span></summary>' + (x.estado ? '<p>' + esc(x.estado) + '</p>' : '') + '</details>';
   const known = new Set(PJ_GROUPS.flatMap(g => g[1]));
-  const old = get(LS.pjsort, 'new') === 'old', ts = x => Date.parse(x.updated_at) || 0;
-  const bySort = L => L.slice().sort((p, q) => old ? ts(p) - ts(q) : ts(q) - ts(p));   // dentro de cada grupo
-  $('pjxSort').textContent = old ? '↑ Más viejo primero' : '↓ Más reciente primero';
-  $('pjxSort').title = 'Cambiar el orden: ' + (old ? 'más reciente primero' : 'más viejo primero');
-  const groups = PJ_GROUPS.map(([t, ids]) => [t, bySort(ids.map(id => R.find(x => x.id === id)).filter(Boolean))]).concat([['Otros', bySort(R.filter(x => !known.has(x.id)))]]).filter(g => g[1].length);
+  const mode = pjMode(), ts = x => Date.parse(x.updated_at) || 0, nm = x => String(x.nombre || '');
+  $('pjxSort').value = mode;
+  const byState = () => PJ_GROUPS.map(([t, ids]) => [t, ids.map(id => R.find(x => x.id === id)).filter(Boolean)]).concat([['Otros', R.filter(x => !known.has(x.id))]]);
+  const groups = (mode === 'estado' ? byState()
+    : mode === 'alfa' ? [['A a Z', R.slice().sort((p, q) => nm(p).localeCompare(nm(q), 'es', { sensitivity: 'base' }))]]
+    : mode === 'viejo' ? [['Más viejo primero', R.slice().sort((p, q) => ts(p) - ts(q))]]
+    : mode === 'aband' ? [['Sin tocar hace más de 2 semanas', R.filter(x => Date.now() - ts(x) > 14 * 864e5).sort((p, q) => ts(p) - ts(q))]]
+    : [['Más reciente primero', R.slice().sort((p, q) => ts(q) - ts(p))]]).filter(g => g[1].length);
+  if (mode === 'aband' && R.length && !groups.length) { $('pjxList').innerHTML = '<p class="muted pjnone">Ninguno: trabajaste en todos en las últimas dos semanas.</p>'; return; }
   $('pjxList').innerHTML = R.length ? groups.map(([t, L]) => '<h3 class="pjg">' + esc(t) + '<small>' + L.length + '</small></h3>' + L.map(row).join('')).join('')
     : '<p class="muted">' + (sb ? 'Entra con Google en este dispositivo para ver el estado en vivo.' : 'No pude cargar el estado.') + '</p>';
 }
@@ -935,7 +942,7 @@ function pjClose() {
   pjFrom = null;
 }
 $('pjxX').onclick = pjClose;
-$('pjxSort').onclick = () => { set(LS.pjsort, get(LS.pjsort, 'new') === 'old' ? 'new' : 'old'); pjRender(); };
+$('pjxSort').onchange = () => { set(LS.pjsort, $('pjxSort').value); pjRender(); };
 $('pjx').addEventListener('click', e => { if (e.target === $('pjx')) pjClose(); });
 setInterval(() => { if (!document.hidden) loadProyectos(); }, 2 * 60 * 1000);
 

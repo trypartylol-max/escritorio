@@ -653,3 +653,8 @@ i.pji::before{content:attr(data-l)}
 .pjx-sort:hover{color:var(--ink)}
 .pjx-sort+.pjx-doc{margin-left:0}
 @media(max-width:760px){.pjx-sort{margin-left:0;font-size:14px}}
+
+/* el orden del panel ahora es un menú */
+select.pjx-sort{appearance:none;-webkit-appearance:none;padding:6px 30px 6px 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center}
+select.pjx-sort option{background:var(--card);color:var(--ink)}
+.pjnone{margin:14px 10px}
