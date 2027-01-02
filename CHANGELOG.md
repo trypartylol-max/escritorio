@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2027-01-02 — Ganado sin la línea pequeña
+- El resumen vuelve a mostrar solo «Ganado» y «Gastado». Cobrado y estimado se ven al tocar «Ganado».
+
 ## 2027-01-02 — Ganado = cobrado + estimado
 - «Ganado» suma lo cobrado (recibos de Wolt, neto) y lo estimado (lo apuntado en SHAAH de los días que aún no tienen recibo). Debajo se ven las dos partes, y el detalle las explica. Antes salía solo lo de los recibos: 0 a principio de mes.
 - Lee `cobrado` y `estimado` de la API nueva. Con la API anterior los calcula de `earned` (bruto, menos 5% de retención) y `week`, desde la hoja Jan27.
