@@ -350,3 +350,25 @@ test('SHAAH: dos anillos, diario y promedio de los últimos 7 días', async t =>
     assert.deepEqual(errors, []);
   }
 });
+
+// Ganado = cobrado + estimado, con la API anterior (Plata27) y con la nueva; antes de 2027 no cambia.
+test('ganado: suma cobrado y estimado, y el detalle los separa', async t => {
+  const casos = [
+    [{ sheet: 'Jan27', month: 'enero', earned: 0, week: 3206, spent: 2993 }, /3,206/, /0 cobrado/, /3,206 estimado/],
+    [{ sheet: 'Jan27', month: 'enero', earned: 1000, week: 500 }, /1,450/, /950 cobrado/, /500 estimado/],
+    [{ sheet: 'Jan27', month: 'enero', earned: 1450, week: 500, cobrado: 950, estimado: 500 }, /1,450/, /950 cobrado/, /500 estimado/],
+    [{}, /3,546/, null, null]
+  ];
+  for (const [w, h] of [[2560, 1300], [390, 844]]) for (const [d, tot, cob, est] of casos) {
+    const { page, errors } = await open(t, { width: w, height: h }, { setup: (c, p) => p.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, data: { ...DATA, ...d }, agenda: [] }) })) });
+    assert.match(await page.locator('#ioEarn').innerText(), tot);
+    assert.equal(await page.locator('#ioSplit').isVisible(), !!cob);
+    if (cob) {
+      const s = await page.locator('#ioSplit').innerText(); assert.match(s, cob); assert.match(s, est);
+      assert.ok(await page.evaluate(() => { const e = document.getElementById('moIO'); return e.scrollWidth <= e.clientWidth; }), 'no se corta');
+      await page.click('[data-detail="earn"]');
+      const x = await page.locator('body').innerText(); assert.match(x, /recibos de Wolt/); assert.match(x, /aún no tienen recibo/);
+    }
+    assert.deepEqual(errors, []);
+  }
+});
