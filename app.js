@@ -71,6 +71,16 @@ async function apiGet(force) {
 }
 
 /* ---------- animación de cifras ---------- */
+/* Ganado = cobrado (recibos de Wolt, neto) + estimado (lo apuntado en SHAAH de los días que aún no tienen recibo).
+   La API nueva manda `cobrado` y `estimado`. La anterior, desde Plata27, manda en `earned` solo el bruto de los recibos
+   y en `week` el estimado: se le quita el 5% de retención de Wolt y se suman. Antes de 2027 `earned` ya era el total. */
+const WOLT_RET = .05;
+function ingresos(d) {
+  if (typeof d.cobrado === 'number' || typeof d.estimado === 'number') { const c = d.cobrado || 0, e = d.estimado || 0; return { cob: c, est: e, tot: c + e, split: true }; }
+  const yy = Number((/(\d\d)$/.exec(String(d.sheet || '').trim()) || [])[1] || 0);
+  if (yy >= 27) { const c = (d.earned || 0) * (1 - WOLT_RET), e = d.week || 0; return { cob: c, est: e, tot: c + e, split: true }; }
+  return { cob: d.earned || 0, est: 0, tot: d.earned || 0, split: false };
+}
 function countTo(el, v) {
   if (!el) return;
   const from = typeof el._v === 'number' ? el._v : 0;
@@ -91,11 +101,13 @@ function render(d) {
   D = d;
   const now = new Date(), day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   $('month').textContent = d.month || 'Escritorio';
-  const budget = d.budget || 0, spent = d.spent || 0, earned = d.earned || 0, fut = d.future || 0, week = d.week || 0;
+  const budget = d.budget || 0, spent = d.spent || 0, inc = ingresos(d), earned = inc.tot, fut = d.future || 0;
   const left = budget - spent, p = budget ? spent / budget : 0, m = day / dim;
 
   countTo($('left'), left);
   countTo($('ioEarn'), earned); countTo($('ioSpent'), spent);
+  $('ioSplit').hidden = !inc.split;
+  $('ioSplit').innerHTML = inc.split ? '<span>' + money(inc.cob) + ' cobrado</span> <span>' + money(inc.est) + ' estimado</span>' : '';
   // Una sola barra: rojo = gastado, verde = lo que queda de lo ganado, rayado = lo gastado por encima de lo ganado.
   const E = Math.max(0, earned), G = Math.max(0, spent), io = v => v / Math.max(E, G, 1) * 100 + '%';
   $('ioSpentBar').style.width = io(Math.min(E, G)); $('ioEarnBar').style.width = io(Math.max(0, E - G)); $('ioOverBar').style.width = io(Math.max(0, G - E));
@@ -570,7 +582,7 @@ $('cmpCard').open = !!get(LS.cmp, false);
 /* ---------- panel de detalle ---------- */
 function openDrawer(kind) {
   if (!D) return;
-  const d = D, budget = d.budget || 0, spent = d.spent || 0, earned = d.earned || 0, fut = d.future || 0, week = d.week || 0;
+  const d = D, budget = d.budget || 0, spent = d.spent || 0, inc = ingresos(d), earned = inc.tot, fut = d.future || 0;
   const row = (a, b, s) => '<div class="row2"><span>' + a + (s ? '<small>' + s + '</small>' : '') + '</span><span class="pv">' + b + '</span></div>';
   let h = '';
   const now0 = new Date(), dayN = now0.getDate(), dimN = new Date(now0.getFullYear(), now0.getMonth() + 1, 0).getDate(), leftN = dimN - dayN;
@@ -620,8 +632,8 @@ function openDrawer(kind) {
     const pg = d.pago, closed = earned - (pg ? pg.amount || 0 : 0);
     h = '<h2>Ganado en ' + esc(d.month) + '</h2><div class="big pos pv">' + moneyH(earned) + '</div>' +
       '<p class="dsub">Por fecha de cobro: lo del 23 a fin de mes cuenta en el mes siguiente</p>' +
-      row('Pagos cerrados del mes', money(closed)) +
-      (pg ? row('Este pago · ' + pagoTxt(pg), money(pg.amount || 0), 'milestones + Work extra · entra el ' + pagoCobro(pg)) : '') +
+      (inc.split ? row('Cobrado', money(inc.cob), 'recibos de Wolt, ya sin la retención') + row('Estimado', money(inc.est), 'apuntado en SHAAH, días que aún no tienen recibo') : row('Pagos cerrados del mes', money(closed))) +
+      (pg && !inc.split ? row('Este pago · ' + pagoTxt(pg), money(pg.amount || 0), 'milestones + Work extra · entra el ' + pagoCobro(pg)) : '') +
       row('Gastado', money(spent)) +
       row('Balance', '<span style="color:' + (earned - spent < 0 ? 'var(--c-spent)' : 'var(--c-earn)') + '">' + (earned - spent < 0 ? '−' : '') + money(Math.abs(earned - spent)) + '</span>', fut ? 'con futuros ' + money(earned - spent - fut) : '') +
       '<div class="row2"><span>Apuntar Work extra</span><span><a href="../shaah/" target="_blank" rel="noopener" style="color:var(--in)">SHAAH ↗</a></span></div>';
