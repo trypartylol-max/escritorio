@@ -106,8 +106,6 @@ function render(d) {
 
   countTo($('left'), left);
   countTo($('ioEarn'), earned); countTo($('ioSpent'), spent);
-  $('ioSplit').hidden = !inc.split;
-  $('ioSplit').innerHTML = inc.split ? '<span>' + money(inc.cob) + ' cobrado</span> <span>' + money(inc.est) + ' estimado</span>' : '';
   // Una sola barra: rojo = gastado, verde = lo que queda de lo ganado, rayado = lo gastado por encima de lo ganado.
   const E = Math.max(0, earned), G = Math.max(0, spent), io = v => v / Math.max(E, G, 1) * 100 + '%';
   $('ioSpentBar').style.width = io(Math.min(E, G)); $('ioEarnBar').style.width = io(Math.max(0, E - G)); $('ioOverBar').style.width = io(Math.max(0, G - E));
